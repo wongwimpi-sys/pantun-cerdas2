@@ -1,0 +1,8 @@
+{
+  "name": "PANTUN CERDAS",
+  "description": "Aplikasi pembelajaran interaktif pantun Melayu untuk siswa SMK kelas X dilengkapi 5 materi ajar, 3 game edukatif, kuis 20 soal, hasil belajar, integrasi Supabase, dan petunjuk penggunaan di setiap fitur.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

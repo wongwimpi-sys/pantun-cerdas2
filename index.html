@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PANTUN CERDAS — Media Pembelajaran Pantun SMK Kelas X</title>
+  <meta name="description" content="Aplikasi pembelajaran interaktif pantun Melayu untuk siswa SMK kelas X dilengkapi 5 materi ajar, LKPD 1-3, Kuis Sumatif 20 soal, hasil belajar, grafik peringkat siswa, dan integrasi Supabase." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --toska: #16C79A;
+      --kuning: #FFD93D;
+      --coral: #FF8E72;
+      --lavender: #7B8CFF;
+      --pink: #FF80AB;
+      --krem: #FFF8E7;
+      --putih: #FFFFFF;
+      --teks: #263238;
+    }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #FFF8E7;
+      color: #263238;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, h5, h6, .font-display {
+      font-family: 'Poppins', sans-serif;
+    }
+    .bg-melayu-motif {
+      background-color: #FFF8E7;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(22, 199, 154, 0.12) 0%, transparent 32%),
+        radial-gradient(circle at 85% 18%, rgba(255, 217, 61, 0.18) 0%, transparent 28%),
+        radial-gradient(circle at 75% 82%, rgba(123, 140, 255, 0.12) 0%, transparent 34%),
+        radial-gradient(circle at 12% 85%, rgba(255, 128, 171, 0.12) 0%, transparent 30%);
+    }
+    .card-hover {
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px -12px rgba(38, 50, 56, 0.14);
+    }
+    .btn-hover {
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease;
+    }
+    .btn-hover:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+    .btn-hover:active:not(:disabled) {
+      transform: translateY(0px);
+    }
+  </style>
+</head>
+<body class="bg-melayu-motif min-h-screen flex flex-col text-[#263238]">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="topbar" class="sticky top-0 z-40 shadow-md text-white" style="background: linear-gradient(120deg, #0FA982 0%, #5B6EE1 60%, #FF80AB 100%)">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <button type="button" onclick="navigateHomeOrMenu()" class="flex items-center gap-2.5 text-left cursor-pointer shrink-0 whitespace-nowrap">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFD93D] text-[#263238] font-display font-extrabold text-base shadow-sm">PC</span>
+        <span class="font-display text-base sm:text-lg font-extrabold tracking-tight text-white">PANTUN CERDAS</span>
+      </button>
+
+      <nav id="desktop-nav" class="hidden lg:flex items-center gap-5 text-sm font-semibold"></nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-hint-mode" onclick="toggleHintMode()" class="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-white/20 px-3 py-2 text-xs font-bold text-white hover:bg-white/30 cursor-pointer whitespace-nowrap">
+          <span>Mode Petunjuk</span>
+        </button>
+        <button type="button" id="btn-sound" onclick="toggleSound()" class="inline-flex items-center gap-1.5 rounded-xl bg-white/20 px-3 py-2 text-xs font-bold text-white hover:bg-white/30 cursor-pointer whitespace-nowrap">
+          <span id="sound-label">Suara Aktif</span>
+        </button>
+        <button type="button" onclick="openHelpModal()" class="btn-hover inline-flex items-center gap-1.5 rounded-xl bg-[#FFD93D] px-3 py-2 font-display text-xs font-extrabold text-[#263238] shadow-sm cursor-pointer whitespace-nowrap">
+          <span>? Bantuan</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="sub-nav" class="hidden border-t border-white/20 bg-black/10 px-4 py-1.5 sm:px-6">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="sub-nav-left" class="flex items-center gap-2 overflow-x-auto"></div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <p id="active-student-label" class="font-semibold text-white/95 truncate max-w-[180px] sm:max-w-xs"></p>
+          <button type="button" onclick="logoutStudent()" class="inline-flex items-center gap-1 rounded-lg bg-[#FF8E72] px-2.5 py-1 font-display font-extrabold text-[#263238] shadow-xs hover:brightness-105 cursor-pointer whitespace-nowrap">
+            <span>KELUAR</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <div id="app-root" class="flex-1"></div>
+
+  <!-- FOOTER -->
+  <footer class="mt-12 border-t border-[#16C79A]/25 bg-white/80 px-4 py-4 text-center text-xs text-[#263238]/75">
+    PANTUN CERDAS · Media Pembelajaran Interaktif Bahasa Indonesia SMK Kelas X
+  </footer>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-50 rounded-2xl bg-[#263238] px-4 py-3 text-xs sm:text-sm font-bold text-white shadow-xl border border-[#16C79A]"></div>
+
+  <!-- HELP MODAL -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#263238]/60 p-4 backdrop-blur-xs" onclick="closeHelpModal()">
+    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white shadow-2xl border border-[#16C79A]/30" onclick="event.stopPropagation()">
+      <div class="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-5 text-white" style="background: linear-gradient(135deg, #0FA982 0%, #5B6EE1 100%)">
+        <div>
+          <p class="text-xs font-semibold tracking-wide text-white/90">PETUNJUK PENGGUNAAN FITUR</p>
+          <h2 id="help-modal-title" class="font-display text-lg sm:text-xl font-bold"></h2>
+        </div>
+        <button type="button" onclick="closeHelpModal()" class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white hover:bg-white/30 cursor-pointer font-bold">✕</button>
+      </div>
+      <div id="help-modal-body" class="space-y-5 p-6 text-[#263238]"></div>
+      <div class="sticky bottom-0 flex justify-end border-t border-slate-200 bg-white px-6 py-4">
+        <button type="button" onclick="closeHelpModal()" class="btn-hover rounded-xl px-6 py-3 font-display text-sm font-bold text-white shadow-md cursor-pointer" style="background: linear-gradient(135deg, #0FA982 0%, #16C79A 100%)">
+          TUTUP PETUNJUK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ CONFIRMATION MODAL -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#263238]/60 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border-2 border-[#FFD93D] space-y-4">
+      <h3 class="font-display text-lg font-extrabold text-[#263238]">Konfirmasi Pengumpulan Kuis Sumatif</h3>
+      <p id="confirm-modal-text" class="text-sm text-[#263238]/90 leading-relaxed"></p>
+      <div class="flex flex-wrap justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="rounded-xl bg-slate-100 px-4 py-2.5 font-display text-xs sm:text-sm font-bold text-[#263238] hover:bg-slate-200 cursor-pointer">
+          Periksa Kembali
+        </button>
+        <button type="button" onclick="submitQuizNow()" class="btn-hover rounded-xl px-5 py-2.5 font-display text-xs sm:text-sm font-bold text-white shadow-sm cursor-pointer" style="background: linear-gradient(135deg, #0FA982 0%, #5B6EE1 100%)">
+          Ya, Akhiri &amp; Hitung Nilai
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ============================================================================
+// KONFIGURASI SUPABASE (Ganti dengan URL dan Anon Key proyek Supabase Anda)
+// Catatan: Pastikan SQL di supabase_schema.sql sudah dijalankan di SQL Editor.
+// ============================================================================
+const SUPABASE_URL = ""; // Contoh: "https://xxxxx.supabase.co"
+const SUPABASE_ANON_KEY = ""; // Contoh: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+
+let supabaseClient = null;
+function getSupabase() {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_URL.startsWith("http")) return null;
+  if (!supabaseClient && window.supabase) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+  return supabaseClient;
+}
+
+// ============================================================================
+// DATA KURIKULUM, LKPD 1-3, KUIS SUMATIF 20 SOAL, DAN PETUNJUK PENGGUNAAN
+// ============================================================================
+const MATERI_MODULES = [
+  {
+    id: 1, nomor: "1/5", judul: "Pengertian & Sejarah Pantun Melayu",
+    ringkasan: "Mengenal pantun sebagai puisi lama asli Nusantara yang tumbuh dalam budaya Melayu dan diwariskan turun-temurun.",
+    warnaAksen: "#16C79A", warnaLatar: "#E9FBF5",
+    poinUtama: [
+      "Pantun merupakan bentuk puisi lama yang berasal dari tradisi lisan masyarakat Melayu Nusantara dan telah diakui UNESCO sebagai Warisan Budaya Takbenda.",
+      'Kata "pantun" berasal dari akar kata "tun" dalam bahasa Nusantara Kuno (tuntun/atuntun) yang bermakna teratur, terarah, dan mendidik.',
+      "Dalam kehidupan masyarakat Melayu dan pelajar SMK masa kini, pantun digunakan untuk menyampaikan nasihat, menyapa tamu, bergurau santun, hingga berbalas pantun.",
+      "Keindahan pantun terletak pada keselarasan bunyi, pemilihan kata padat, serta pesan moral yang disampaikan secara halus dan berkesan."
+    ],
+    contohPantun: [
+      {
+        baris: ["Berlayar perahu menuju selat,", "Singgah sebentar membeli laksa.", "Jika hidup ingin selamat,", "Hormati guru serta orang tua."],
+        rima: "a-b-a-b (-at / -sa)",
+        penjelasan: "Pantun ini mencerminkan nilai budaya Melayu yang menjunjung tinggi adab kepada guru dan orang tua melalui sampiran alam maritim."
+      },
+      {
+        baris: ["Harum mewangi bunga melati,", "Tumbuh subur di tepi taman.", "Rajin berlatih sepenuh hati,", "Bekal sukses di masa depan."],
+        rima: "a-b-a-b (-ti / -an)",
+        penjelasan: "Cocok bagi siswa SMK yang tekun mengasah keterampilan praktik agar siap menghadapi dunia kerja dan berwirausaha."
+      }
+    ],
+    tipsBelajar: 'Ingat kata kunci "tuntun": pantun hadir untuk menuntun budi pekerti melalui kata-kata yang teratur dan berirama.',
+    latihanSingkat: {
+      pertanyaan: 'Berdasarkan asal katanya, kata "pantun" berakar dari kata "tun" yang bermakna...',
+      pilihan: ["Teratur, terarah, dan mendidik", "Bebas tanpa aturan rima", "Nyanyian sedih di malam hari", "Cerita panjang tentang kerajaan"],
+      jawabanBenar: 0,
+      penjelasan: 'Akar kata "tun" (tuntun/atuntun) berarti teratur dan menuntun, mencerminkan aturan bait serta fungsi moral pantun.'
+    }
+  },
+  {
+    id: 2, nomor: "2/5", judul: "Struktur & Ciri-Ciri Pantun",
+    ringkasan: "Memahami aturan baku pantun meliputi jumlah baris, suku kata, sampiran, isi, serta pola rima silang a-b-a-b.",
+    warnaAksen: "#7B8CFF", warnaLatar: "#EEF0FF",
+    poinUtama: [
+      "Setiap bait pantun terdiri atas tepat 4 baris (larik) yang tersusun rapi.",
+      "Setiap baris terdiri atas 8 sampai 12 suku kata agar enak dilafalkan dan memiliki irama yang seimbang.",
+      "Baris ke-1 dan ke-2 disebut SAMPIRAN, berfungsi sebagai pengantar bunyi dan imaji alam sebelum masuk ke pesan utama.",
+      "Baris ke-3 dan ke-4 disebut ISI, yang memuat maksud, pesan, atau amanat inti dari pantun tersebut.",
+      "Pola persajakan (rima) akhir pantun adalah silang a-b-a-b: bunyi akhir baris 1 sama dengan baris 3, dan baris 2 sama dengan baris 4."
+    ],
+    contohPantun: [
+      {
+        baris: ["Jalan-jalan ke Kota Pekan, (10 suku kata · a)", "Jangan lupa membeli suji. (9 suku kata · b)", "Kalau ingin masa depan mapan, (10 suku kata · a)", "Tekun belajar dan jaga janji. (10 suku kata · b)"],
+        rima: "a-b-a-b (-an / -ji)",
+        penjelasan: "Baris 1–2 adalah sampiran berakhiran -an dan -ji. Baris 3–4 adalah isi yang mengulang rima -an dan -ji secara tepat."
+      }
+    ],
+    tipsBelajar: "Saat membaca pantun, beri jeda ringan di tengah setiap baris untuk merasakan irama pantun Melayu.",
+    latihanSingkat: {
+      pertanyaan: "Bagian pantun yang memuat pesan atau amanat utama terdapat pada...",
+      pilihan: ["Baris ke-1 dan ke-2 (sampiran)", "Baris ke-3 dan ke-4 (isi)", "Baris ke-1 dan ke-4 saja", "Seluruh baris tanpa pembedaan"],
+      jawabanBenar: 1,
+      penjelasan: "Dalam struktur pantun, baris 1–2 adalah sampiran pengantar rima, sedangkan baris 3–4 adalah isi tempat pesan utama berada."
+    }
+  },
+  {
+    id: 3, nomor: "3/5", judul: "Jenis-Jenis Pantun Berdasarkan Isi",
+    ringkasan: "Mengelompokkan pantun berdasarkan pesan dan tujuannya: nasihat, jenaka, teka-teki, kiasan, agama, dan adat.",
+    warnaAksen: "#FF8E72", warnaLatar: "#FFF0EC",
+    poinUtama: [
+      "Pantun Nasihat: Berisi petuah, ajakan berbuat baik, kedisiplinan, dan pendidikan moral bagi pendengarnya.",
+      "Pantun Jenaka: Bertujuan menghibur dengan kelucuan yang sopan dan menyegarkan suasana.",
+      "Pantun Teka-Teki: Mengajak pendengar menebak suatu benda atau fenomena melalui ciri unik di bagian isi.",
+      "Pantun Kiasan: Menggunakan perumpamaan atau lambang untuk menyampaikan pesan secara halus.",
+      "Pantun Agama & Adat: Mengajarkan nilai keimanan, ibadah, tata krama, dan kearifan tradisi Melayu."
+    ],
+    contohPantun: [
+      {
+        baris: ["Pohon beringin daunnya lebat,", "Tempat berteduh di siang hari.", "Jika kamu mencari sahabat,", "Pilih yang jujur dan baik hati."],
+        rima: "Pantun Nasihat (-at / -ri)",
+        penjelasan: "Mengajak pembaca agar bijak memilih teman yang jujur dan berakhlak baik."
+      },
+      {
+        baris: ["Kapal berlayar di laut tenang,", "Membawa muatan buah kuini.", "Badan gemuk berwajah senang,", "Lihat cermin tersenyum sendiri."],
+        rima: "Pantun Jenaka (-ang / -ni)",
+        penjelasan: "Menggambarkan tingkah lucu yang ringan dan menghibur tanpa menyinggung orang lain."
+      }
+    ],
+    tipsBelajar: "Untuk menentukan jenis pantun, fokuslah membaca baris ke-3 dan ke-4 (bagian isi), bukan bagian sampirannya.",
+    latihanSingkat: {
+      pertanyaan: 'Jika isi pantun berbunyi: "Jika tuan bijak laksana, hewan apa tanduk di hidung?", maka pantun tersebut termasuk jenis...',
+      pilihan: ["Pantun Teka-Teki", "Pantun Agama", "Pantun Kiasan", "Pantun Kepahlawanan"],
+      jawabanBenar: 0,
+      penjelasan: "Bagian isi memuat pertanyaan tebakan (badak), sehingga disebut Pantun Teka-Teki."
+    }
+  },
+  {
+    id: 4, nomor: "4/5", judul: "Kaidah Kebahasaan & Rima Pantun",
+    ringkasan: "Menelaah pilihan kata (diksi), rima akhir, serta keselarasan bunyi antara sampiran dan isi pantun.",
+    warnaAksen: "#FFD93D", warnaLatar: "#FFFBEB",
+    poinUtama: [
+      "Diksi (Pilihan Kata): Pantun memakai kata ringkas, akrab dengan alam Melayu (sungai, perahu, bunga, angin), dan mudah dipahami.",
+      'Rima Sempurna vs Rima Tidak Sempurna: Rima terbaik menyamakan bunyi suku kata terakhir secara utuh (contoh: "hati" dengan "melati").',
+      'Konjungsi & Kalimat Efektif: Bagian isi sering memakai kata penghubung syarat seperti "jika", "kalau", "bila", atau ajakan ("marilah").',
+      "Hubungan Sampiran dan Isi: Sampiran dan isi tidak harus bermakna sama secara langsung, tetapi wajib terikat kesamaan rima akhir."
+    ],
+    contohPantun: [
+      {
+        baris: ["Burung merpati terbang ke awan,", "Hinggap sebentar di dahan jati.", "Mari menjaga persaudaraan,", "Agar hidup tentram di hati."],
+        rima: "a-b-a-b (-an / -ti)",
+        penjelasan: 'Rima "-awan/-an" pada baris 1 dan 3 serta "-jati/-hati" pada baris 2 dan 4 berpadu dengan kata ajakan "Mari menjaga".'
+      }
+    ],
+    tipsBelajar: "Periksa satu suku kata terakhir pada akhir baris 1–3 dan 2–4. Semakin mirip bunyinya, semakin merdu pantun terdengar.",
+    latihanSingkat: {
+      pertanyaan: 'Kata yang paling tepat berima sempurna dengan kata "pelita" untuk baris penutup pantun adalah...',
+      pilihan: ["cita-cita", "terang", "belajar", "sekolah"],
+      jawabanBenar: 0,
+      penjelasan: '"Pelita" dan "cita-cita" sama-sama berakhir dengan suku kata "-ta", menghasilkan rima yang halus dan tepat.'
+    }
+  },
+  {
+    id: 5, nomor: "5/5", judul: "Langkah Menyusun & Berbalas Pantun",
+    ringkasan: "Praktik menyusun pantun baru secara efektif (mulai dari isi lalu sampiran) serta etika berbalas pantun di SMK.",
+    warnaAksen: "#FF80AB", warnaLatar: "#FFF0F5",
+    poinUtama: [
+      "Langkah 1 — Tentukan Tema & Jenis: Pilih apakah ingin membuat pantun nasihat, jenaka, atau penyemangat belajar di SMK.",
+      "Langkah 2 — Tulis Bagian ISI Terlebih Dahulu (Baris 3 & 4): Susun pesan inti dengan 8–12 suku kata per baris.",
+      "Langkah 3 — Buat Bagian SAMPIRAN (Baris 1 & 2): Cari gambaran alam atau aktivitas yang akhiran bunyinya cocok dengan baris 3 dan 4.",
+      "Langkah 4 — Uji Baca & Hitung Suku Kata: Bacakan dengan lantang untuk memastikan irama mengalir dan rima a-b-a-b sudah akurat.",
+      "Etika Berbalas Pantun: Pihak penjawab menanggapi pesan atau rima dari pantun pembuka dengan bahasa santun dan kreatif."
+    ],
+    contohPantun: [
+      {
+        baris: ["Ke bengkel pagi membawa kunci,", "Merakit mesin bersama kawan.", "Jika disiplin sudah teruji,", "Peluang kerja siap menawan."],
+        rima: "a-b-a-b (-ci/-ji & -an/-an)",
+        penjelasan: "Contoh pantun bertema siswa SMK: baris 3–4 disusun terlebih dahulu tentang kedisiplinan kerja, lalu dibuat sampiran aktivitas bengkel."
+      }
+    ],
+    tipsBelajar: "Selalu tulis baris ke-3 dan ke-4 terlebih dahulu agar pesan pantun tidak melenceng saat mencari kata berima.",
+    latihanSingkat: {
+      pertanyaan: "Urutan langkah paling efektif saat mulai menulis sebuah pantun baru adalah...",
+      pilihan: [
+        "Menentukan tema, menulis isi (baris 3–4), lalu menyusun sampiran (baris 1–2)",
+        "Menulis sampiran acak tanpa memikirkan pesan isi",
+        "Menentukan rima setelah seluruh bait dibaca tanpa aturan",
+        "Membuat 6 baris terlebih dahulu lalu menghapus 2 baris"
+      ],
+      jawabanBenar: 0,
+      penjelasan: "Menulis bagian isi terlebih dahulu menjamin pesan pantun jelas, baru kemudian menyelaraskan bunyi sampiran."
+    }
+  }
+];
+
+const GAME1_ROUNDS = [
+  { id: 1, tema: "Semangat Belajar Siswa SMK", barisBenar: ["Pergi ke pasar membeli duku,", "Duku manis dimakan bersama.", "Rajin-rajinlah membaca buku,", "Agar ilmu bertambah utama."], petunjukMakna: "Cari 2 baris sampiran tentang buah duku, lalu 2 baris isi ajakan membaca buku.", penjelasan: "Baris 1–2 (sampiran): duku (-ku) dan bersama (-ma). Baris 3–4 (isi): buku (-ku) dan utama (-ma) membentuk rima a-b-a-b." },
+  { id: 2, tema: "Budi Pekerti & Kejujuran", barisBenar: ["Air jernih di dalam telaga,", "Tempat ikan berenang riang.", "Hati jujur paling berharga,", "Membuat hidup terasa tenang."], petunjukMakna: "Pasangkan suasana telaga sebagai sampiran dengan pesan tentang hati yang jujur sebagai isi.", penjelasan: "Rima -ga pada telaga/berharga (baris 1 & 3) berpasangan dengan rima -ang pada riang/tenang (baris 2 & 4)." },
+  { id: 3, tema: "Gotong Royong di Bengkel & Kelas", barisBenar: ["Bunga seroja mekar di kali,", "Dipetik pagi saat berseri.", "Pekerjaan berat terasa ringan sekali,", "Bila dikerjakan bersama hari ini."], petunjukMakna: "Susun sampiran tentang bunga seroja lebih dulu, diikuti pesan tentang kerja sama.", penjelasan: 'Baris 1 dan 3 berakhir "-li", sedangkan baris 2 dan 4 berakhir "-ri/-ni".' },
+  { id: 4, tema: "Pantun Jenaka Persahabatan", barisBenar: ["Anak kancil makan ketupat,", "Duduk santai di bawah jambu.", "Katanya lari secepat kilat,", "Ternyata tertinggal sepatu baru."], petunjukMakna: "Awali dengan kisah kancil sebagai sampiran, tutup dengan kelucuan tentang sepatu yang tertinggal.", penjelasan: 'Baris 1 & 3 berima "-at" (ketupat/kilat), sedangkan baris 2 & 4 berima "-bu/-ru" (jambu/baru).' },
+  { id: 5, tema: "Menjaga Kesehatan Tubuh", barisBenar: ["Angin sepoi di tepi pantai,", "Ombak tenang menyapa karang.", "Olahraga pagi janganlah lalai,", "Supaya badan tetap bugar sekarang."], petunjukMakna: "Mulai dengan pemandangan pantai sebagai sampiran, lalu ajakan berolahraga pagi sebagai isi.", penjelasan: 'Rima "-ai" pada pantai/lalai (1 & 3) dan "-ang" pada karang/sekarang (2 & 4) tersusun rapi.' }
+];
+
+const GAME2_ROUNDS = [
+  { id: 1, baris: ["Berakit-rakit ke hulu,", "Berenang-renang ke tepian.", "Bersakit-sakit dahulu,", "Bersenang-senang kemudian."], jenisBenar: "Pantun Nasihat", pilihan: ["Pantun Nasihat", "Pantun Jenaka", "Pantun Teka-Teki", "Pantun Agama"], penjelasan: "Berisi nasihat agar mau bekerja keras dan berjuang terlebih dahulu sebelum menikmati kesuksesan." },
+  { id: 2, baris: ["Buah salak baru dipetik,", "Disimpan rapi di atas meja.", "Ada katak pandai berbisik,", "Minta diajari bermain gitar saja."], jenisBenar: "Pantun Jenaka", pilihan: ["Pantun Adat", "Pantun Jenaka", "Pantun Kiasan", "Pantun Nasihat"], penjelasan: "Isinya menggambarkan hal lucu dan mengundang tawa (katak meminta diajari bermain gitar)." },
+  { id: 3, baris: ["Berlayar kapal ke Pulau Jawa,", "Membawa rempah penuh muatan.", "Kalau tuan memang berwibawa,", "Hewan apa berkaki delapan?"], jenisBenar: "Pantun Teka-Teki", pilihan: ["Pantun Nasihat", "Pantun Teka-Teki", "Pantun Agama", "Pantun Jenaka"], penjelasan: "Baris ke-4 mengajukan pertanyaan yang harus ditebak pendengar (laba-laba/gurita)." },
+  { id: 4, baris: ["Banyaklah bulan antara bulan,", "Tidak semulia bulan puasa.", "Banyaklah Tuhan antara tuhan,", "Tidak semulia Tuhan Yang Esa."], jenisBenar: "Pantun Agama", pilihan: ["Pantun Kiasan", "Pantun Agama", "Pantun Jenaka", "Pantun Teka-Teki"], penjelasan: "Isinya membahas keagungan Tuhan Yang Esa serta kemuliaan ibadah bulan puasa." },
+  { id: 5, baris: ["Naik perahu di sungai Siak,", "Dayung pelan menuju muara.", "Sudah tahu perahu retak,", "Mengapa masih mengarung samudra?"], jenisBenar: "Pantun Kiasan", pilihan: ["Pantun Kiasan", "Pantun Jenaka", "Pantun Teka-Teki", "Pantun Perkenalan"], penjelasan: 'Menggunakan perumpamaan "perahu retak mengarung samudra" untuk menasihati secara halus.' },
+  { id: 6, baris: ["Lebat daun bunga tanjung,", "Berbau harum bunga cempaka.", "Adat dijaga pusaka dijunjung,", "Baru terpelihara marwah bangsa."], jenisBenar: "Pantun Adat", pilihan: ["Pantun Jenaka", "Pantun Adat", "Pantun Teka-Teki", "Pantun Muda-Mudi"], penjelasan: "Menekankan pentingnya menjaga adat istiadat dan kehormatan budaya warisan leluhur." }
+];
+
+const GAME3_ROUNDS = [
+  { id: 1, barisLengkap: ["Beli batik di Kota Solo,", "Coraknya indah dipandang mata.", "Jangan malas menuntut ilmu,", "Bekal berguna sepanjang usia."], indeksKosong: 2, petunjukRima: 'Baris ke-3 harus berima serasi dengan "Solo" dan menyambung makna baris ke-4.', pilihan: ["Jangan malas menuntut ilmu,", "Mari bermain sepanjang waktu,", "Banyaklah tidur di hari minggu,", "Pergi ke kebun memetik jambu,"], jawabanBenar: 0, penjelasan: '"Jangan malas menuntut ilmu," berkesinambungan makna dengan "Bekal berguna sepanjang usia.".' },
+  { id: 2, barisLengkap: ["Terang bulan di malam hari,", "Cahaya indah di atas bukit.", "Jaga selalu tutur pekerti,", "Agar disayang kawan sedikit demi sedikit."], indeksKosong: 2, petunjukRima: 'Cari baris ke-3 yang berakhiran "-ri" atau "-ti" (seperti "hari") dan bertema sopan santun.', pilihan: ["Jaga selalu tutur pekerti,", "Beli sepatu di toko besi,", "Makan mangga di pinggir kali,", "Naik kereta sampai ke kota,"], jawabanBenar: 0, penjelasan: '"Jaga selalu tutur pekerti," memiliki rima "-ti" yang serasi dengan "-ri" pada baris 1.' },
+  { id: 3, barisLengkap: ["Pohon kelapa di pinggir pantai,", "Daunnya melambai ditiup angin.", "Jika tugas segera selesai,", "Hati pun lega tanpa beban lain."], indeksKosong: 3, petunjukRima: 'Baris ke-4 harus berakhiran "-in" (seperti "angin") dan melengkapi kalimat syarat baris ke-3.', pilihan: ["Hati pun lega tanpa beban lain.", "Ayo kita pergi ke kebun durian.", "Rumah bersih disapu setiap pagi.", "Burung berkicau di atas dahan."], jawabanBenar: 0, penjelasan: '"Hati pun lega tanpa beban lain." berakhiran "-in" serasi dengan "angin" (baris 2).' },
+  { id: 4, barisLengkap: ["Minum jamu di pagi hari,", "Tambah madu agar bertenaga.", "Hormati guru sepenuh hati,", "Ilmu berkah sepanjang masa."], indeksKosong: 1, petunjukRima: 'Lengkapi baris ke-2 agar rimanya serasi dengan "masa" pada baris ke-4.', pilihan: ["Tambah madu agar bertenaga.", "Pergi sekolah naik sepeda.", "Jalan santai bersama keluarga besar.", "Makan roti dengan selai stroberi."], jawabanBenar: 0, penjelasan: '"Tambah madu agar bertenaga." menyambung konteks jamu sekaligus berakhiran vokal "-a".' },
+  { id: 5, barisLengkap: ["Kayuh sepeda keliling taman,", "Udara segar menyejukkan jiwa.", "Jadilah siswa yang beriman,", "Cerdas pikiran mulia akhlaknya."], indeksKosong: 2, petunjukRima: 'Cari baris ke-3 yang berakhiran "-an" (sama dengan "taman") dan mengantar pesan baris ke-4.', pilihan: ["Jadilah siswa yang beriman,", "Duduk termenung di teras rumah,", "Membeli buah di pasar raya,", "Berlari cepat mengejar waktu,"], jawabanBenar: 0, penjelasan: '"Jadilah siswa yang beriman," berima "-an" sama persis dengan "taman" pada baris 1.' }
+];
+
+const QUIZ_QUESTIONS = [
+  { id: 1, topik: "Pengertian Pantun", pertanyaan: "Pantun merupakan salah satu bentuk karya sastra lama Nusantara yang berasal dari tradisi lisan masyarakat...", pilihan: ["Melayu", "Eropa Klasik", "Yunani Kuno", "Mesopotamia"], jawabanBenar: 0, pembahasan: "Pantun berasal dari tradisi lisan masyarakat Melayu Nusantara dan diakui UNESCO." },
+  { id: 2, topik: "Struktur Pantun", pertanyaan: "Jumlah baris yang wajib dimiliki oleh satu bait pantun baku adalah...", pilihan: ["2 baris", "4 baris", "6 baris", "8 baris"], jawabanBenar: 1, pembahasan: "Setiap satu bait pantun baku terdiri atas tepat 4 baris: 2 sampiran dan 2 isi." },
+  { id: 3, topik: "Struktur Pantun", pertanyaan: "Baris ke-1 dan ke-2 dalam sebuah pantun disebut...", pilihan: ["Isi", "Amanat", "Sampiran", "Bait"], jawabanBenar: 2, pembahasan: "Baris ke-1 dan ke-2 adalah sampiran yang berfungsi menyiapkan rima." },
+  { id: 4, topik: "Struktur Pantun", pertanyaan: "Pesan atau amanat pokok yang ingin disampaikan oleh pembuat pantun terdapat pada...", pilihan: ["Baris ke-1 dan ke-2", "Baris ke-2 dan ke-3", "Baris ke-3 dan ke-4", "Judul pantun"], jawabanBenar: 2, pembahasan: "Bagian isi pantun selalu berada pada baris ke-3 dan ke-4." },
+  { id: 5, topik: "Rima Pantun", pertanyaan: "Pola persajakan atau rima akhir yang benar pada pantun adalah...", pilihan: ["a-a-a-a", "a-b-b-a", "a-b-a-b", "a-a-b-b"], jawabanBenar: 2, pembahasan: "Pantun memiliki pola rima silang a-b-a-b." },
+  { id: 6, topik: "Suku Kata", pertanyaan: "Rentang jumlah suku kata yang ideal pada setiap baris pantun adalah...", pilihan: ["3–5 suku kata", "8–12 suku kata", "15–20 suku kata", "22–28 suku kata"], jawabanBenar: 1, pembahasan: "Setiap baris pantun terdiri atas 8 sampai 12 suku kata." },
+  { id: 7, topik: "Jenis Pantun", pertanyaan: "Perhatikan kutipan pantun berikut! Jenis pantun tersebut adalah...", kutipanPantun: ["Pergi ke kebun memetik manggis,", "Jangan lupa membawa keranjang.", "Buat apa berwajah manis,", "Kalau sembahyang selalu jarang."], pilihan: ["Pantun Jenaka", "Pantun Agama", "Pantun Teka-Teki", "Pantun Kiasan"], jawabanBenar: 1, pembahasan: "Bagian isi mengingatkan pentingnya ibadah sembahyang (Pantun Agama)." },
+  { id: 8, topik: "Jenis Pantun", pertanyaan: "Perhatikan pantun berikut! Apa jenis pantun di bawah ini?", kutipanPantun: ["Buah cempedak di luar pagar,", "Ambil galah tolong jolokkan.", "Saya budak baru belajar,", "Kalau salah tolong tunjukkan."], pilihan: ["Pantun Nasihat / Rendah Hati", "Pantun Teka-Teki", "Pantun Jenaka", "Pantun Kiasan"], jawabanBenar: 0, pembahasan: "Menyampaikan pesan kerendahan hati seorang pelajar (Pantun Nasihat)." },
+  { id: 9, topik: "Jenis Pantun", pertanyaan: "Pantun yang bertujuan menghibur pendengar dengan kisah atau tingkah lucu yang sopan disebut...", pilihan: ["Pantun Adat", "Pantun Jenaka", "Pantun Kepahlawanan", "Pantun Dagang"], jawabanBenar: 1, pembahasan: "Pantun Jenaka berisi kelucuan yang mendidik dan mencairkan suasana." },
+  { id: 10, topik: "Analisis Rima", pertanyaan: "Manakah pasangan kata berikut yang membentuk rima a-b-a-b paling tepat pada baris 1 dan baris 3?", pilihan: ["melati — sekolah", "pelangi — sejati", "angin — rumah", "hutan — sungai"], jawabanBenar: 1, pembahasan: '"Pelangi" dan "sejati" sama-sama berakhir dengan bunyi vokal "-i".' },
+  { id: 11, topik: "Melengkapi Pantun", pertanyaan: "Lengkapi baris ke-4 pantun berikut agar rima dan maknanya tepat!", kutipanPantun: ["Beli baju berwarna biru,", "Dipakai pergi ke kota Medan.", "Patuhi selalu nasihat guru,", "..."], pilihan: ["Agar hidup menjadi teladan.", "Bunga mawar tumbuh di taman.", "Naik perahu sampai ke seberang.", "Jangan lupa makan makanan ringan."], jawabanBenar: 0, pembahasan: '"Agar hidup menjadi teladan." berima "-an" sama dengan "Medan".' },
+  { id: 12, topik: "Melengkapi Pantun", pertanyaan: "Lengkapi baris ke-3 pantun berikut agar berima dan bermakna padu!", kutipanPantun: ["Jalan santai di hari Minggu,", "Sambil melihat burung kenari.", "...", "Agar sukses di kemudian hari."], pilihan: ["Jangan pernah berhenti menuntut ilmu,", "Buah mangga rasanya manis sekali,", "Mari memancing di tepi kali,", "Udara pagi terasa sangat dingin,"], jawabanBenar: 0, pembahasan: '"Jangan pernah berhenti menuntut ilmu," berakhir bunyi "-u" serasi dengan "Minggu".' },
+  { id: 13, topik: "Menyusun Pantun", pertanyaan: "Urutan baris yang benar untuk membentuk pantun padu dari larik acak berikut adalah...\n(1) Supaya cerdas di masa depan.\n(2) Ke pasar pagi membeli ketan.\n(3) Rajin belajar setiap hari,\n(4) Ketan dimakan bersama teman.", pilihan: ["(2)-(4)-(3)-(1)", "(3)-(1)-(2)-(4)", "(2)-(3)-(4)-(1)", "(4)-(2)-(1)-(3)"], jawabanBenar: 0, pembahasan: "Sampiran: (2) ketan — (4) teman. Isi: (3) hari — (1) depan." },
+  { id: 14, topik: "Jenis Pantun", pertanyaan: "Pantun berikut termasuk jenis pantun apa?", kutipanPantun: ["Kalau tuan pergi ke kedai,", "Belikan saya buah kedondong.", "Kalau tuan memanglah pandai,", "Binatang apa tanduk di hidung?"], pilihan: ["Pantun Teka-Teki", "Pantun Kiasan", "Pantun Agama", "Pantun Jenaka"], jawabanBenar: 0, pembahasan: "Isinya menanyakan tebakan (badak), sehingga disebut Pantun Teka-Teki." },
+  { id: 15, topik: "Kaidah Kebahasaan", pertanyaan: 'Fungsi utama penggunaan konjungsi syarat seperti "jika" atau "kalau" pada isi pantun nasihat adalah...', pilihan: ["Menghubungkan tindakan dan akibat yang diharapkan", "Memanjangkan jumlah suku kata menjadi dua puluh", "Menghilangkan aturan rima akhir", "Mengubah pantun menjadi puisi bebas modern"], jawabanBenar: 0, pembahasan: 'Konjungsi "jika" dan "kalau" menunjukkan hubungan sebab-akibat.' },
+  { id: 16, topik: "Menulis Pantun", pertanyaan: "Saat menulis pantun baru, bagian yang sebaiknya disusun lebih dulu agar amanatnya terarah adalah...", pilihan: ["Bagian isi (baris 3 dan 4)", "Bagian sampiran saja", "Judul panjang pantun", "Catatan kaki"], jawabanBenar: 0, pembahasan: "Menulis isi terlebih dahulu memudahkan penulis menentukan rima dan makna." },
+  { id: 17, topik: "Jenis Pantun", pertanyaan: "Perhatikan pantun berikut! Pesan utama yang terkandung pada isinya adalah...", kutipanPantun: ["Ke hulu membuat pagar,", "Jangan terpotong batang durian.", "Cari guru tempat belajar,", "Supaya jangan sesal kemudian."], pilihan: ["Pentingnya berguru dan belajar agar tidak menyesal nanti", "Cara memotong batang durian di kebun", "Ajakan membuat pagar kayu di sungai", "Larangan bepergian ke daerah hulu"], jawabanBenar: 0, pembahasan: "Anjuran mencari guru untuk belajar supaya tidak menyesal di kemudian hari." },
+  { id: 18, topik: "Berbalas Pantun", pertanyaan: "Dalam tradisi berbalas pantun Melayu, hal terpenting yang perlu diperhatikan penjawab pantun adalah...", pilihan: ["Menanggapi pesan pantun pembuka dengan santun dan rima tepat", "Membaca baris sampiran saja tanpa menjawab isi", "Menggunakan kalimat kasar agar terlihat lucu", "Mengubah jumlah baris menjadi dua baris saja"], jawabanBenar: 0, pembahasan: "Berbalas pantun mengutamakan ketepatan tanggapan isi, rima a-b-a-b, dan kesantunan." },
+  { id: 19, topik: "Perbedaan Puisi Lama", pertanyaan: "Apa perbedaan utama antara pantun dengan syair dalam sastra Melayu lama?", pilihan: ["Pantun bersajak a-b-a-b dengan sampiran-isi, sedangkan syair bersajak a-a-a-a dan seluruh baris adalah isi", "Pantun terdiri dari 2 baris, sedangkan syair 10 baris", "Pantun tidak memiliki rima, sedangkan syair berima silang", "Pantun hanya untuk anak-anak, sedangkan syair hanya teka-teki"], jawabanBenar: 0, pembahasan: "Pantun berima a-b-a-b (sampiran + isi), sedangkan syair berima a-a-a-a dan semuanya isi." },
+  { id: 20, topik: "Penerapan di SMK", pertanyaan: "Perhatikan pantun bertema SMK berikut! Mana kesimpulan sikap kerja yang tepat sesuai isi pantun?", kutipanPantun: ["Rapi tersusun alat di meja,", "Lampu bengkel menyala terang.", "Disiplin waktu saat bekerja,", "Hasil karya dibanggakan orang."], pilihan: ["Ketepatan waktu dan disiplin menghasilkan karya yang membanggakan", "Pekerjaan bengkel sebaiknya ditunda hingga sore", "Lampu terang lebih penting daripada kedisiplinan", "Alat kerja tidak perlu dirapikan setelah praktik"], jawabanBenar: 0, pembahasan: "Kedisiplinan waktu saat bekerja menghasilkan karya terbaik yang membanggakan." }
+];
+
+const HELP_GUIDES = {
+  beranda: {
+    judul: "Halaman Beranda PANTUN CERDAS",
+    tujuan: "Memperkenalkan aplikasi pembelajaran pantun Melayu SMK kelas X, mencatat identitas siswa ke Supabase, dan menampilkan grafik nilai serta peringkat nilai tertinggi.",
+    langkah: ["Masukkan nama lengkap pada kolom yang tersedia.", "Klik tombol MULAI BELAJAR untuk masuk ke aplikasi.", "Lihat grafik nilai dan daftar peringkat siswa dari nilai tertinggi.", "Gunakan menu navigasi untuk berpindah halaman."],
+    cara: "Ketik nama lengkap kamu lalu tekan MULAI BELAJAR agar seluruh progres, nilai LKPD, dan nilai Kuis Sumatif tersimpan atas namamu.",
+    tombol: [
+      { nama: "MULAI BELAJAR", fungsi: "Menyimpan nama siswa ke Supabase dan masuk ke menu utama." },
+      { nama: "Muat Ulang Data", fungsi: "Memperbarui grafik nilai dan daftar peringkat siswa terbaru." },
+      { nama: "PETUNJUK PENGGUNAAN / ?", fungsi: "Membuka panduan penggunaan halaman Beranda." }
+    ]
+  },
+  menu: {
+    judul: "Menu Utama Pembelajaran",
+    tujuan: "Pusat navigasi untuk memilih Materi Ajar, LKPD 1, 2, dan 3, Kuis Sumatif (20 Soal), dan Hasil Belajar.",
+    langkah: ["Lihat ringkasan progres belajar di bagian atas.", "Pelajari 5 modul Materi Ajar terlebih dahulu.", "Kerjakan LKPD 1, LKPD 2, dan LKPD 3.", "Selesaikan Kuis Sumatif 20 Soal dan cek Hasil Belajar."],
+    cara: "Selesaikan kelima materi ajar, kerjakan ketiga LKPD, dan raih nilai terbaik pada Kuis Sumatif 20 Soal.",
+    tombol: [
+      { nama: "Buka Materi Ajar", fungsi: "Masuk ke 5 modul materi pantun." },
+      { nama: "Kerjakan LKPD 1 / 2 / 3", fungsi: "Membuka LKPD Susun, Tebak Jenis, atau Lengkapi Pantun." },
+      { nama: "Buka Kuis Sumatif", fungsi: "Menuju lembar Kuis Sumatif 20 soal." },
+      { nama: "KELUAR", fungsi: "Mengakhiri sesi siswa saat ini dan kembali ke Beranda." }
+    ]
+  },
+  materi: {
+    judul: "Menu Materi Ajar Pantun",
+    tujuan: "Memahami pengertian, struktur, jenis, rima, dan cara menyusun pantun secara bertahap (1/5 hingga 5/5).",
+    langkah: ["Pilih salah satu kartu materi yang tersedia.", "Baca materi secara berurutan.", "Perhatikan contoh pantun dan penjelasannya.", "Klik tombol SELANJUTNYA untuk menuju materi berikutnya.", "Klik tombol SEBELUMNYA untuk mengulang materi.", "Kerjakan latihan singkat setelah mempelajari materi.", "Pastikan semua lima materi telah dipelajari."],
+    cara: "Baca materi 1/5 sampai 5/5 dan jawab latihan singkat pada setiap modul.",
+    tombol: [
+      { nama: "SEBELUMNYA / SELANJUTNYA", fungsi: "Berpindah antar modul materi 1/5 sampai 5/5." },
+      { nama: "Periksa Latihan Singkat", fungsi: "Mengecek jawaban latihan pemahaman materi." },
+      { nama: "KEMBALI KE MENU", fungsi: "Kembali ke daftar menu utama." }
+    ]
+  },
+  game1: {
+    judul: "LKPD 1: Susun Pantun",
+    tujuan: "Melatih ketelitian menyusun sampiran dan isi pantun sesuai rima a-b-a-b.",
+    langkah: ["Klik tombol MULAI BERMAIN.", "Perhatikan empat baris pantun yang ditampilkan secara acak.", "Susun baris pantun menjadi urutan yang benar.", "Gunakan fitur drag and drop atau tombol naik-turun.", "Klik tombol PERIKSA JAWABAN.", "Baca feedback yang diberikan.", "Lihat skor yang diperoleh.", "Klik ULANGI jika ingin mengerjakan kembali."],
+    cara: "Selesaikan seluruh 5 ronde hingga skor akhir tampil.",
+    tombol: [
+      { nama: "MULAI BERMAIN", fungsi: "Memulai LKPD 1 dari ronde pertama." },
+      { nama: "▲ / ▼", fungsi: "Memindahkan posisi baris ke atas atau ke bawah." },
+      { nama: "PERIKSA JAWABAN", fungsi: "Memeriksa urutan pantun." },
+      { nama: "ULANGI", fungsi: "Mengulang LKPD 1 dari awal." }
+    ]
+  },
+  game2: {
+    judul: "LKPD 2: Tebak Jenis Pantun",
+    tujuan: "Menguji kemampuan mengidentifikasi jenis pantun berdasarkan isi dan pesan.",
+    langkah: ["Klik tombol MULAI BERMAIN.", "Baca pantun yang ditampilkan.", "Pahami isi dan pesan pantun.", "Pilih jenis pantun yang paling sesuai.", "Klik tombol JAWAB.", "Perhatikan feedback dan penjelasan.", "Kumpulkan poin sebanyak-banyaknya."],
+    cara: "Jawab seluruh 6 soal tebak jenis pantun sampai akhir.",
+    tombol: [
+      { nama: "MULAI BERMAIN", fungsi: "Memulai LKPD 2." },
+      { nama: "JAWAB", fungsi: "Mengirim pilihan dan melihat penjelasan." },
+      { nama: "ULANGI", fungsi: "Mengulang LKPD 2 dari awal." }
+    ]
+  },
+  game3: {
+    judul: "LKPD 3: Lengkapi Pantun",
+    tujuan: "Melatih keterampilan melengkapi bagian pantun yang rumpang sesuai rima dan makna.",
+    langkah: ["Klik tombol MULAI BERMAIN.", "Baca pantun yang sebagian barisnya dikosongkan.", "Perhatikan hubungan makna dan bunyi.", "Pilih baris yang paling sesuai.", "Klik tombol PERIKSA.", "Baca penjelasan jawaban.", "Lihat skor akhir LKPD 3."],
+    cara: "Lengkapi seluruh 5 tantangan pantun rumpang.",
+    tombol: [
+      { nama: "MULAI BERMAIN", fungsi: "Memulai LKPD 3." },
+      { nama: "PERIKSA", fungsi: "Memeriksa jawaban dan melihat pembahasan." },
+      { nama: "ULANGI", fungsi: "Mengulang LKPD 3 dari awal." }
+    ]
+  },
+  kuis: {
+    judul: "Menu Kuis Sumatif (20 Soal)",
+    tujuan: "Mengukur penguasaan seluruh materi pantun Melayu kelas X dengan 20 soal pilihan ganda.",
+    langkah: ["Pastikan nama siswa sudah benar.", "Kuis terdiri atas 20 soal pilihan ganda.", "Setiap soal memiliki empat pilihan jawaban.", "Pilih satu jawaban yang paling tepat.", "Gunakan tombol SOAL BERIKUTNYA dan SOAL SEBELUMNYA.", "Jawaban tersimpan selama pengerjaan.", "Perhatikan indikator nomor soal yang sudah dijawab.", "Klik SELESAIKAN KUIS dan konfirmasi pengumpulan jawaban.", "Hasil nilai ditampilkan otomatis."],
+    peringatan: "Pastikan semua soal sudah dijawab sebelum mengakhiri kuis.",
+    cara: "Jawab 20 soal dari nomor 1 sampai 20 lalu klik SELESAIKAN KUIS.",
+    tombol: [
+      { nama: "SOAL SEBELUMNYA / BERIKUTNYA", fungsi: "Berpindah antar nomor soal." },
+      { nama: "Nomor 1–20", fungsi: "Melompat cepat ke nomor soal dan melihat status terjawab." },
+      { nama: "SELESAIKAN KUIS", fungsi: "Mengonfirmasi dan menghitung nilai otomatis." }
+    ]
+  },
+  hasil: {
+    judul: "Menu Hasil Belajar",
+    tujuan: "Menampilkan nilai Kuis Sumatif, jumlah benar/salah, riwayat LKPD, dan pembahasan lengkap.",
+    langkah: ["Masuk ke menu HASIL BELAJAR.", "Lihat nilai kuis yang telah diperoleh.", "Perhatikan jumlah jawaban benar dan salah.", "Lihat riwayat LKPD.", "Gunakan tombol LIHAT PEMBAHASAN untuk mempelajari kesalahan.", "Gunakan tombol KEMBALI untuk menuju menu utama."],
+    cara: "Tinjau nilaimu dan pelajari pembahasan soal kuis.",
+    tombol: [
+      { nama: "LIHAT PEMBAHASAN", fungsi: "Membuka kunci jawaban & pembahasan 20 soal." },
+      { nama: "KEMBALI / KEMBALI KE BERANDA", fungsi: "Kembali ke menu atau halaman beranda." }
+    ]
+  }
+};
+
+// ============================================================================
+// STATE APLIKASI & PENYIMPANAN (LOCALSTORAGE + SUPABASE)
+// ============================================================================
+const ACTIVE_KEY = "pantun_cerdas_active_student";
+const PREFIX_KEY = "pantun_cerdas_progress_v2_";
+
+const state = {
+  studentName: localStorage.getItem(ACTIVE_KEY) || "",
+  view: (localStorage.getItem(ACTIVE_KEY) ? "menu" : "beranda"),
+  soundEnabled: true,
+  hintModeActive: false,
+  progress: { studentName: "", completedModules: [], gameHistory: [], quizResults: [] },
+  leaderboard: [],
+  leaderboardLoading: false,
+  supabaseStatus: { configured: Boolean(getSupabase()), tablesReady: false, error: null },
+  // Materi state
+  materiIdx: 0,
+  materiSelected: {},
+  materiChecked: {},
+  // Game 1 state
+  g1Phase: "intro", g1Idx: 0, g1Order: [], g1Checked: false, g1Score: 0, g1Correct: 0, g1DragIdx: null,
+  // Game 2 state
+  g2Phase: "intro", g2Idx: 0, g2Choice: "", g2Answered: false, g2Score: 0, g2Correct: 0,
+  // Game 3 state
+  g3Phase: "intro", g3Idx: 0, g3Choice: null, g3Checked: false, g3Score: 0, g3Correct: 0,
+  // Kuis state
+  quizPhase: "intro", quizIdx: 0, quizAnswers: {}, lastQuizResult: null,
+  // Hasil state
+  showReview: false,
+};
+
+function normKey(name) {
+  return PREFIX_KEY + name.trim().toLowerCase().replace(/\s+/g, "_");
+}
+
+function loadLocalProgress(name) {
+  const clean = (name || "").trim();
+  const empty = { studentName: clean, completedModules: [], gameHistory: [], quizResults: [] };
+  if (!clean) return empty;
+  try {
+    const raw = localStorage.getItem(normKey(clean));
+    if (!raw) return empty;
+    const p = JSON.parse(raw);
+    return {
+      studentName: clean,
+      completedModules: Array.isArray(p.completedModules) ? p.completedModules : [],
+      gameHistory: Array.isArray(p.gameHistory) ? p.gameHistory : [],
+      quizResults: Array.isArray(p.quizResults) ? p.quizResults : [],
+    };
+  } catch { return empty; }
+}
+
+function saveLocalProgress(prog) {
+  if (!prog.studentName) return;
+  try { localStorage.setItem(normKey(prog.studentName), JSON.stringify(prog)); } catch {}
+}
+
+function loadAllLocalLeaderboard() {
+  const rows = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(PREFIX_KEY)) continue;
+      const p = JSON.parse(localStorage.getItem(k) || "{}");
+      if (!Array.isArray(p.quizResults)) continue;
+      p.quizResults.forEach((q) => rows.push({
+        id: q.id,
+        student_name: q.studentName || p.studentName,
+        score: q.score,
+        correct_count: q.correctCount,
+        wrong_count: q.wrongCount,
+        total_questions: q.totalQuestions || 20,
+        submitted_at: q.submittedAt
+      }));
+    }
+  } catch {}
+  return aggregateLeaderboard(rows);
+}
+
+function aggregateLeaderboard(rows) {
+  const map = new Map();
+  rows.forEach((r) => {
+    const name = String(r.student_name || "").trim();
+    if (!name) return;
+    const key = name.toLowerCase();
+    const cur = map.get(key);
+    if (!cur) {
+      map.set(key, {
+        id: String(r.id || key),
+        studentName: name,
+        bestScore: Number(r.score || 0),
+        correctCount: Number(r.correct_count || 0),
+        totalQuestions: Number(r.total_questions || 20),
+        attempts: 1,
+        submittedAt: r.submitted_at || new Date().toISOString()
+      });
+    } else {
+      cur.attempts += 1;
+      if (Number(r.score || 0) > cur.bestScore || (Number(r.score || 0) === cur.bestScore && Number(r.correct_count || 0) > cur.correctCount)) {
+        cur.bestScore = Number(r.score || 0);
+        cur.correctCount = Number(r.correct_count || 0);
+        cur.totalQuestions = Number(r.total_questions || 20);
+      }
+    }
+  });
+  return Array.from(map.values()).sort((a, b) => b.bestScore - a.bestScore || b.correctCount - a.correctCount);
+}
+
+// ============================================================================
+// AUDIO & KONFETI & TOAST
+// ============================================================================
+let audioCtx = null;
+function playTone(freq, delay, dur, type = "triangle", vol = 0.12) {
+  if (!state.soundEnabled) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const start = audioCtx.currentTime + delay;
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(start); osc.stop(start + dur + 0.02);
+  } catch {}
+}
+function soundSuccess() { playTone(523.25, 0, 0.14); playTone(659.25, 0.1, 0.18); playTone(783.99, 0.2, 0.24); }
+function soundError() { playTone(329.63, 0, 0.16, "sine"); playTone(261.63, 0.14, 0.24, "sine"); }
+function soundCelebrate() { playTone(523.25, 0, 0.14); playTone(659.25, 0.1, 0.14); playTone(783.99, 0.2, 0.14); playTone(1046.5, 0.3, 0.36); }
+function soundClick() { playTone(620, 0, 0.05, "sine", 0.06); }
+
+function fireConfetti() {
+  if (typeof window.confetti === "function") {
+    window.confetti({ particleCount: 75, spread: 75, origin: { y: 0.6 }, colors: ["#16C79A", "#FFD93D", "#FF8E72", "#7B8CFF", "#FF80AB"] });
+  }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 4000);
+}
+
+function getMotivation(score) {
+  if (score >= 85) return { judul: "Prestasi Gemilang!", pesan: "Luar biasa! Terus tingkatkan kemampuanmu!" };
+  if (score >= 70) return { judul: "Bagus Sekali!", pesan: "Hebat! Kamu semakin memahami pantun!" };
+  return { judul: "Tetap Semangat!", pesan: "Jangan menyerah, ayo belajar kembali!" };
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+// ============================================================================
+// SUPABASE SYNC FUNCTIONS
+// ============================================================================
+async function syncStudentLoginToSupabase(name) {
+  const sb = getSupabase();
+  if (!sb) return { ok: false, configured: false };
+  const now = new Date().toISOString();
+  try {
+    await sb.from("students").insert({ student_name: name, created_at: now, last_login_at: now });
+    const { data: prog } = await sb.from("learning_progress").select("id").eq("student_name", name).limit(1);
+    if (!prog || prog.length === 0) {
+      await sb.from("learning_progress").insert({ student_name: name, completed_modules: [], updated_at: now });
+    }
+    return { ok: true, configured: true };
+  } catch (e) {
+    return { ok: false, configured: true, error: e.message };
+  }
+}
+
+async function syncModuleToSupabase(name, modules) {
+  const sb = getSupabase();
+  if (!sb) return;
+  try {
+    const { data } = await sb.from("learning_progress").select("id").eq("student_name", name).limit(1);
+    if (data && data.length > 0) {
+      await sb.from("learning_progress").update({ completed_modules: modules, updated_at: new Date().toISOString() }).eq("id", data[0].id);
+    } else {
+      await sb.from("learning_progress").insert({ student_name: name, completed_modules: modules, updated_at: new Date().toISOString() });
+    }
+  } catch {}
+}
+
+async function syncGameToSupabase(name, entry) {
+  const sb = getSupabase();
+  if (!sb) return false;
+  try {
+    const { error } = await sb.from("game_scores").insert({
+      student_name: name, game_id: entry.gameId, game_title: entry.gameTitle,
+      score: entry.score, max_score: entry.maxScore, details: entry.details, played_at: entry.playedAt
+    });
+    return !error;
+  } catch { return false; }
+}
+
+async function syncQuizToSupabase(record) {
+  const sb = getSupabase();
+  if (!sb) return false;
+  try {
+    const { error } = await sb.from("quiz_results").insert({
+      student_name: record.studentName, score: record.score, correct_count: record.correctCount,
+      wrong_count: record.wrongCount, total_questions: record.totalQuestions,
+      answers: record.answers, submitted_at: record.submittedAt
+    });
+    return !error;
+  } catch { return false; }
+}
+
+async function refreshLeaderboard() {
+  state.leaderboardLoading = true;
+  render();
+  const sb = getSupabase();
+  if (!sb) {
+    state.supabaseStatus = { configured: false, tablesReady: false, error: null };
+    state.leaderboard = loadAllLocalLeaderboard();
+    state.leaderboardLoading = false;
+    render();
+    return;
+  }
+  try {
+    const { data, error } = await sb.from("quiz_results").select("id, student_name, score, correct_count, wrong_count, total_questions, submitted_at").order("score", { ascending: false }).limit(200);
+    if (error) {
+      state.supabaseStatus = { configured: true, tablesReady: false, error: error.message };
+      state.leaderboard = loadAllLocalLeaderboard();
+    } else {
+      state.supabaseStatus = { configured: true, tablesReady: true, error: null };
+      state.leaderboard = aggregateLeaderboard(data || []);
+    }
+  } catch (err) {
+    state.supabaseStatus = { configured: true, tablesReady: false, error: err.message };
+    state.leaderboard = loadAllLocalLeaderboard();
+  }
+  state.leaderboardLoading = false;
+  render();
+}
+
+// ============================================================================
+// NAVIGATION & HELP MODAL
+// ============================================================================
+function navigate(view) {
+  soundClick();
+  if (view !== "beranda" && !state.studentName.trim()) {
+    state.view = "beranda";
+    showToast("Masukkan nama lengkap terlebih dahulu.");
+    render();
+    return;
+  }
+  state.view = view;
+  if (view !== "hasil") state.showReview = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  render();
+  if (view === "beranda") refreshLeaderboard();
+}
+
+function navigateHomeOrMenu() {
+  navigate(state.studentName ? "menu" : "beranda");
+}
+
+function toggleSound() {
+  state.soundEnabled = !state.soundEnabled;
+  document.getElementById("sound-label").textContent = state.soundEnabled ? "Suara Aktif" : "Suara Mati";
+}
+
+function toggleHintMode() {
+  state.hintModeActive = !state.hintModeActive;
+  const btn = document.getElementById("btn-hint-mode");
+  if (state.hintModeActive) {
+    btn.className = "hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-white text-[#3D4EC6] px-3 py-2 text-xs font-bold shadow-sm cursor-pointer whitespace-nowrap";
+  } else {
+    btn.className = "hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-white/20 px-3 py-2 text-xs font-bold text-white hover:bg-white/30 cursor-pointer whitespace-nowrap";
+  }
+  render();
+}
+
+function openHelpModal() {
+  const g = HELP_GUIDES[state.view] || HELP_GUIDES.beranda;
+  document.getElementById("help-modal-title").textContent = g.judul;
+  document.getElementById("help-modal-body").innerHTML = `
+    <div class="rounded-2xl bg-[#FFF8E7] p-4 border border-[#FFD93D]/60">
+      <h3 class="font-display text-sm font-bold mb-1">Tujuan Fitur</h3>
+      <p class="text-sm leading-relaxed">${escapeHtml(g.tujuan)}</p>
+    </div>
+    ${g.peringatan ? `<div class="rounded-2xl bg-[#FFF0EC] p-4 border border-[#FF8E72] text-sm font-bold text-[#B71C1C]">Perhatian: ${escapeHtml(g.peringatan)}</div>` : ""}
+    <div>
+      <h3 class="font-display text-base font-bold mb-2">Langkah-Langkah Penggunaan</h3>
+      <ol class="space-y-2">${g.langkah.map((s, i) => `<li class="flex items-start gap-3 rounded-xl bg-[#F8FAFC] p-3 border border-slate-200"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#16C79A] text-xs font-extrabold">${i + 1}</span><span class="text-sm">${escapeHtml(s)}</span></li>`).join("")}</ol>
+    </div>
+    <div class="rounded-2xl bg-[#E9FBF5] p-4 border border-[#16C79A]/50">
+      <h3 class="font-display text-sm font-bold text-[#0E624C] mb-1">Cara Menyelesaikan Aktivitas</h3>
+      <p class="text-sm">${escapeHtml(g.cara)}</p>
+    </div>
+    <div>
+      <h3 class="font-display text-base font-bold mb-2">Keterangan Tombol</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${g.tombol.map((b) => `<div class="rounded-xl bg-[#EEF0FF]/70 p-3 border border-[#7B8CFF]/30"><p class="font-display text-xs font-bold text-[#3D4EC6]">${escapeHtml(b.nama)}</p><p class="text-xs mt-0.5">${escapeHtml(b.fungsi)}</p></div>`).join("")}</div>
+    </div>
+  `;
+  document.getElementById("help-modal").classList.remove("hidden");
+}
+function closeHelpModal() { document.getElementById("help-modal").classList.add("hidden"); }
+
+function renderHelpBar() {
+  const g = HELP_GUIDES[state.view];
+  return `
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="openHelpModal()" class="btn-hover inline-flex items-center gap-2 rounded-xl bg-[#FFD93D] px-4 py-2.5 font-display text-xs sm:text-sm font-bold text-[#263238] shadow-sm border border-[#E5BE1A] cursor-pointer">
+          <span>? PETUNJUK PENGGUNAAN</span>
+        </button>
+        <button type="button" onclick="toggleHintMode()" class="btn-hover inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 font-display text-xs font-bold border cursor-pointer ${state.hintModeActive ? "bg-[#EEF0FF] text-[#3D4EC6] border-[#7B8CFF]" : "bg-white text-[#263238]/80 border-slate-300"}">
+          <span>${state.hintModeActive ? "Tutup Ringkasan Petunjuk" : "Tampilkan Ringkasan Petunjuk"}</span>
+        </button>
+      </div>
+      ${state.hintModeActive ? `
+        <div class="rounded-2xl bg-white/95 p-4 shadow-sm border border-[#7B8CFF]/40">
+          <div class="flex items-center justify-between mb-2">
+            <p class="font-display text-sm font-bold">Ringkasan: ${escapeHtml(g.judul)}</p>
+            <button type="button" onclick="toggleHintMode()" class="text-xs font-bold text-slate-500 cursor-pointer">Tutup ✕</button>
+          </div>
+          <ul class="grid grid-cols-1 md:grid-cols-2 gap-1.5 text-xs sm:text-sm">
+            ${g.langkah.slice(0, 4).map((s, i) => `<li><strong class="text-[#0FA982]">${i + 1}.</strong> ${escapeHtml(s)}</li>`).join("")}
+          </ul>
+        </div>` : ""}
+    </div>
+  `;
+}
+
+// ============================================================================
+// LOGIN & LOGOUT
+// ============================================================================
+async function submitBerandaForm(e) {
+  e.preventDefault();
+  const input = document.getElementById("student-name-input");
+  const name = (input ? input.value : "").trim();
+  if (name.length < 2) {
+    document.getElementById("name-error").textContent = "Silakan masukkan nama lengkap kamu minimal 2 huruf.";
+    document.getElementById("name-error").classList.remove("hidden");
+    return;
+  }
+  localStorage.setItem(ACTIVE_KEY, name);
+  state.studentName = name;
+  state.progress = loadLocalProgress(name);
+  state.view = "menu";
+  render();
+  const res = await syncStudentLoginToSupabase(name);
+  if (res.ok) showToast(`Data siswa "${name}" berhasil tersimpan ke Supabase!`);
+}
+
+function logoutStudent() {
+  localStorage.removeItem(ACTIVE_KEY);
+  state.studentName = "";
+  state.progress = loadLocalProgress("");
+  state.view = "beranda";
+  showToast("Kamu telah keluar. Silakan masukkan nama siswa untuk belajar kembali.");
+  render();
+  refreshLeaderboard();
+}
+
+// ============================================================================
+// RENDERERS PER HALAMAN
+// ============================================================================
+function renderHeaderState() {
+  const logged = Boolean(state.studentName.trim());
+  const nav = document.getElementById("desktop-nav");
+  const subNav = document.getElementById("sub-nav");
+  if (!logged) {
+    nav.innerHTML = "";
+    subNav.classList.add("hidden");
+    return;
+  }
+  const links = [
+    ["beranda", "Beranda"], ["menu", "Menu"], ["materi", "Materi"], ["kuis", "Kuis Sumatif"], ["hasil", "Hasil"]
+  ];
+  nav.innerHTML = links.map(([id, lbl]) => {
+    const active = state.view === id || (id === "menu" && ["game1", "game2", "game3"].includes(state.view));
+    return `<button type="button" onclick="navigate('${id}')" class="whitespace-nowrap pb-0.5 cursor-pointer ${active ? "text-[#FFD93D] border-b-2 border-[#FFD93D]" : "text-white/90 hover:text-white"}">${lbl}</button>`;
+  }).join("");
+
+  subNav.classList.remove("hidden");
+  document.getElementById("active-student-label").textContent = "Siswa: " + state.studentName;
+  let leftHtml = "";
+  if (state.view !== "beranda") {
+    leftHtml += `<button type="button" onclick="navigate('beranda')" class="rounded-lg bg-white/20 px-2.5 py-1 font-bold text-white hover:bg-white/30 cursor-pointer whitespace-nowrap">KEMBALI KE BERANDA</button>`;
+  }
+  if (state.view !== "menu") {
+    leftHtml += `<button type="button" onclick="navigate('menu')" class="rounded-lg bg-white/20 px-2.5 py-1 font-bold text-white hover:bg-white/30 cursor-pointer whitespace-nowrap">KEMBALI KE MENU</button>`;
+  }
+  document.getElementById("sub-nav-left").innerHTML = leftHtml;
+}
+
+function renderBeranda() {
+  const entries = state.leaderboard;
+  const total = entries.length;
+  const best = total > 0 ? entries[0].bestScore : 0;
+  const avg = total > 0 ? Math.round(entries.reduce((s, e) => s + e.bestScore, 0) / total) : 0;
+  const sbInfo = state.supabaseStatus;
+
+  const barColor = (s) => s >= 85 ? "#16C79A" : s >= 70 ? "#7B8CFF" : s >= 55 ? "#FFD93D" : "#FF8E72";
+
+  return `
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 space-y-8">
+      ${renderHelpBar()}
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-6 flex flex-col justify-between rounded-3xl bg-white p-6 sm:p-8 shadow-lg border border-[#16C79A]/25">
+          <div class="space-y-4">
+            <p class="text-xs sm:text-sm font-bold text-[#0E8F6D]">Bahasa Indonesia SMK Kelas X · Sastra Melayu Nusantara</p>
+            <h1 class="font-display text-3xl sm:text-4xl font-extrabold leading-tight">Belajar Pantun Melayu Jadi Lebih Seru &amp; Interaktif!</h1>
+            <p class="text-base text-[#263238]/85 leading-relaxed">Selamat datang di <strong class="text-[#0E8F6D]">PANTUN CERDAS</strong>. Pelajari 5 modul materi ajar, kerjakan LKPD 1–3, dan uji kemampuanmu di Kuis Sumatif 20 soal.</p>
+          </div>
+          <form onsubmit="submitBerandaForm(event)" class="mt-6 space-y-4">
+            <div>
+              <label for="student-name-input" class="block font-display text-sm font-bold mb-2">Nama Lengkap Siswa</label>
+              <input id="student-name-input" type="text" value="${escapeHtml(state.studentName)}" placeholder="Contoh: Siti Rahmawati - X TKJ 1" class="w-full rounded-2xl border-2 border-slate-200 bg-[#FFF8E7]/60 py-3.5 px-4 text-base font-semibold focus:border-[#16C79A] focus:bg-white focus:outline-none" />
+              <p id="name-error" class="hidden mt-2 text-sm font-bold text-[#D84315]"></p>
+            </div>
+            <button type="submit" class="btn-hover flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-4 font-display text-base font-extrabold text-white shadow-md cursor-pointer" style="background: linear-gradient(135deg, #0FA982 0%, #5B6EE1 100%)">
+              <span>MULAI BELAJAR →</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-6 rounded-3xl bg-white p-5 shadow-lg border border-[#FFD93D]/60 flex flex-col justify-between space-y-4">
+          <div class="rounded-2xl p-6 flex flex-col items-center justify-center text-center min-h-[240px]" style="background: linear-gradient(135deg, #E9FBF5 0%, #FFF8E7 50%, #EEF0FF 100%)">
+            <svg viewBox="0 0 220 120" class="w-56 h-32 mb-2" aria-hidden="true">
+              <rect x="20" y="20" width="180" height="84" rx="16" fill="#FFFFFF" stroke="#16C79A" stroke-width="3"/>
+              <path d="M110 26 L110 98" stroke="#FFD93D" stroke-width="3"/>
+              <line x1="36" y1="42" x2="96" y2="42" stroke="#7B8CFF" stroke-width="4" stroke-linecap="round"/>
+              <line x1="36" y1="56" x2="90" y2="56" stroke="#16C79A" stroke-width="4" stroke-linecap="round"/>
+              <line x1="36" y1="70" x2="94" y2="70" stroke="#FF8E72" stroke-width="4" stroke-linecap="round"/>
+              <line x1="124" y1="42" x2="184" y2="42" stroke="#FF80AB" stroke-width="4" stroke-linecap="round"/>
+              <line x1="124" y1="56" x2="178" y2="56" stroke="#7B8CFF" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="176" cy="82" r="10" fill="#FFD93D"/>
+            </svg>
+            <p class="font-display text-lg font-extrabold text-[#263238]">Khazanah Pantun Budaya Melayu</p>
+          </div>
+          <div class="rounded-2xl bg-[#FFF8E7] px-5 py-4 border border-[#FFD93D]/60">
+            <p class="font-display text-xs font-bold text-[#0E8F6D] mb-1">Pantun Pembuka Selamat Datang</p>
+            <p class="text-sm sm:text-base font-semibold italic leading-snug">&ldquo;Pergi ke taman memetik melati, / Bunga disusun di atas nampan. / Mari belajar sepenuh hati, / Ilmu pantun bekal masa depan.&rdquo;</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- GRAFIK NILAI & PERINGKAT SISWA -->
+      <section class="rounded-3xl bg-white p-6 sm:p-8 shadow-lg border-2 border-[#7B8CFF]/40 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <p class="font-display text-xs font-extrabold text-[#3D4EC6]">REKAP CAPAIAN SISWA · ${sbInfo.tablesReady ? "TERHUBUNG KE SUPABASE" : sbInfo.configured ? "CEK TABEL SUPABASE" : "PENYIMPANAN LOKAL & SUPABASE"}</p>
+            <h2 class="font-display text-2xl font-extrabold">Grafik Nilai &amp; Peringkat Siswa</h2>
+          </div>
+          <button type="button" onclick="refreshLeaderboard()" class="btn-hover rounded-xl bg-[#EEF0FF] px-4 py-2.5 font-display text-xs sm:text-sm font-bold text-[#3D4EC6] border border-[#7B8CFF]/50 cursor-pointer">
+            ${state.leaderboardLoading ? "Memuat..." : "Muat Ulang Data"}
+          </button>
+        </div>
+
+        ${!sbInfo.configured ? `<div class="rounded-2xl bg-[#FFF8E7] p-4 border border-[#FFD93D] text-xs sm:text-sm"><strong>Info Supabase:</strong> Isi variabel <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di bagian atas skrip <code>index.html</code> ini untuk menghubungkan langsung ke proyek Supabase Anda.</div>` : ""}
+        ${sbInfo.error ? `<div class="rounded-2xl bg-[#FFF0EC] p-4 border border-[#FF8E72] text-sm font-bold text-[#B71C1C]">Kendala Supabase: ${escapeHtml(sbInfo.error)}</div>` : ""}
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-[#E9FBF5] p-4 border border-[#16C79A]/50"><p class="text-xs font-bold text-[#0E624C]">Siswa Mengerjakan</p><p class="font-display text-2xl font-extrabold tabular-nums">${total}</p></div>
+          <div class="rounded-2xl bg-[#FFFBEB] p-4 border border-[#FFD93D]"><p class="text-xs font-bold text-[#7A5D00]">Nilai Tertinggi</p><p class="font-display text-2xl font-extrabold tabular-nums">${total > 0 ? best + " / 100" : "-"}</p></div>
+          <div class="rounded-2xl bg-[#EEF0FF] p-4 border border-[#7B8CFF]/50"><p class="text-xs font-bold text-[#3D4EC6]">Rata-Rata Kelas</p><p class="font-display text-2xl font-extrabold tabular-nums">${total > 0 ? avg + " / 100" : "-"}</p></div>
+        </div>
+
+        ${total === 0 ? `<div class="rounded-2xl bg-[#FFF8E7] p-8 text-center border border-[#FFD93D]"><p class="font-display text-lg font-bold">Belum Ada Siswa yang Menyelesaikan Kuis Sumatif</p><p class="text-sm text-[#263238]/80 mt-1">Masukkan nama siswa di atas dan kerjakan Kuis Sumatif 20 soal untuk melihat grafik dan peringkat tertinggi.</p></div>` : `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 rounded-2xl bg-[#F8FAFC] p-5 border border-slate-200 space-y-4">
+            <h3 class="font-display text-base font-bold">Grafik Nilai Kuis Sumatif Siswa (0–100)</h3>
+            <div class="relative pt-6 pb-2">
+              <div class="relative h-56 flex items-end gap-2 pl-9 pr-2 border-b-2 border-slate-300">
+                ${[100, 75, 50, 25, 0].map((t) => `<div class="pointer-events-none absolute left-0 right-0 flex items-center" style="bottom:${t}%"><span class="w-7 text-right text-[11px] font-bold text-slate-400 pr-1.5">${t}</span><div class="flex-1 border-t border-dashed border-slate-200"></div></div>`).join("")}
+                ${entries.slice(0, 12).map((item) => `
+                  <div class="relative z-10 flex flex-1 flex-col items-center justify-end h-full min-w-[32px]">
+                    <span class="mb-1 font-display text-xs font-extrabold tabular-nums">${item.bestScore}</span>
+                    <div class="w-full max-w-[42px] rounded-t-xl" style="height:${Math.max(item.bestScore, 4)}%; background:${barColor(item.bestScore)}"></div>
+                  </div>`).join("")}
+              </div>
+              <div class="flex gap-2 pl-9 pr-2 mt-2">
+                ${entries.slice(0, 12).map((item, i) => `<div class="flex-1 min-w-[32px] text-center"><p class="truncate text-[11px] font-bold">${escapeHtml(item.studentName.split(" ")[0])}</p><p class="text-[10px] text-slate-400">#${i + 1}</p></div>`).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 rounded-2xl bg-[#FFF8E7] p-5 border border-[#FFD93D] space-y-3">
+            <div class="flex items-center justify-between"><h3 class="font-display text-base font-bold">Daftar Peringkat Siswa</h3><span class="text-xs font-bold text-[#7A5D00]">Tertinggi → Terendah</span></div>
+            <div class="max-h-72 overflow-y-auto space-y-2 pr-1">
+              ${entries.map((e, i) => `
+                <div class="flex items-center justify-between gap-3 rounded-xl bg-white p-3 border border-amber-200">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-display text-xs font-extrabold ${i === 0 ? "bg-[#FFD93D]" : i === 1 ? "bg-slate-200" : i === 2 ? "bg-[#FF8E72] text-white" : "bg-slate-100"}">${i + 1}</span>
+                    <div class="min-w-0">
+                      <p class="font-display text-sm font-bold truncate">${escapeHtml(e.studentName)}</p>
+                      <p class="text-xs text-slate-500">Benar ${e.correctCount}/${e.totalQuestions}</p>
+                    </div>
+                  </div>
+                  <span class="rounded-lg px-2.5 py-1 font-display text-sm font-extrabold tabular-nums" style="background:${barColor(e.bestScore)}33">${e.bestScore}</span>
+                </div>`).join("")}
+            </div>
+          </div>
+        </div>`}
+      </section>
+
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card-hover rounded-3xl p-5 border" style="background:#E9FBF5;border-color:#16C79A"><h3 class="font-display font-bold mb-1">5 Materi Ajar Lengkap</h3><p class="text-sm">Pengertian, struktur, jenis, rima, dan teknik menulis pantun.</p></div>
+        <div class="card-hover rounded-3xl p-5 border" style="background:#FFFBEB;border-color:#FFD93D"><h3 class="font-display font-bold mb-1">3 LKPD Interaktif</h3><p class="text-sm">LKPD 1 Susun, LKPD 2 Tebak Jenis, dan LKPD 3 Lengkapi Pantun.</p></div>
+        <div class="card-hover rounded-3xl p-5 border" style="background:#EEF0FF;border-color:#7B8CFF"><h3 class="font-display font-bold mb-1">Kuis Sumatif 20 Soal</h3><p class="text-sm">Penilaian otomatis dan pembahasan lengkap tiap nomor.</p></div>
+        <div class="card-hover rounded-3xl p-5 border" style="background:#FFF0EC;border-color:#FF8E72"><h3 class="font-display font-bold mb-1">Hasil &amp; Pembahasan</h3><p class="text-sm">Pantau nilai kuis, riwayat LKPD, dan simpan ke Supabase.</p></div>
+      </section>
+    </main>
+  `;
+}
+
+function renderMenu() {
+  const p = state.progress;
+  const latest = p.quizResults[0];
+  const cards = [
+    { view: "materi", title: "Materi Ajar Pantun", desc: "5 modul lengkap pengertian hingga cara menyusun pantun.", meta: `Progres: ${p.completedModules.length}/5 materi`, cta: "Buka Materi Ajar", bg: "#E9FBF5", acc: "#16C79A", grad: "linear-gradient(135deg,#0FA982,#16C79A)", dark: false },
+    { view: "game1", title: "LKPD 1: Susun Pantun", desc: "Urutkan 4 baris pantun acak dengan drag & drop atau tombol naik-turun.", meta: "5 Ronde · Maks 100 poin", cta: "Kerjakan LKPD 1", bg: "#FFFBEB", acc: "#FFD93D", grad: "linear-gradient(135deg,#FFD93D,#FFC107)", dark: true },
+    { view: "game2", title: "LKPD 2: Tebak Jenis Pantun", desc: "Baca isi pantun dan tentukan jenisnya secara tepat.", meta: "6 Soal · Kumpulkan poin", cta: "Kerjakan LKPD 2", bg: "#FFF0EC", acc: "#FF8E72", grad: "linear-gradient(135deg,#F06D4E,#FF8E72)", dark: false },
+    { view: "game3", title: "LKPD 3: Lengkapi Pantun", desc: "Lengkapi baris pantun yang kosong sesuai rima dan makna.", meta: "5 Tantangan · Maks 100 poin", cta: "Kerjakan LKPD 3", bg: "#FFF0F5", acc: "#FF80AB", grad: "linear-gradient(135deg,#E8558A,#FF80AB)", dark: false },
+    { view: "kuis", title: "Kuis Sumatif (20 Soal)", desc: "Evaluasi akhir 20 soal pilihan ganda dengan penilaian otomatis.", meta: latest ? `Nilai terakhir: ${latest.score}/100` : "Belum dikerjakan · 20 soal", cta: "Buka Kuis Sumatif", bg: "#EEF0FF", acc: "#7B8CFF", grad: "linear-gradient(135deg,#5B6EE1,#7B8CFF)", dark: false },
+    { view: "hasil", title: "Hasil Belajar & Pembahasan", desc: "Lihat nilai kuis sumatif, riwayat LKPD, dan pembahasan lengkap.", meta: `${p.gameHistory.length} LKPD · ${p.quizResults.length} kuis`, cta: "Lihat Hasil Belajar", bg: "#FFFFFF", acc: "#16C79A", grad: "linear-gradient(135deg,#263238,#455A64)", dark: false }
+  ];
+
+  return `
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+      <section class="rounded-3xl bg-white p-6 shadow-md border border-[#16C79A]/25 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <p class="text-xs sm:text-sm font-bold text-[#0E8F6D]">Ruang Belajar · SMK Kelas X</p>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold">Halo, ${escapeHtml(state.studentName)}!</h1>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-2xl bg-[#E9FBF5] px-4 py-2.5 border border-[#16C79A]/40"><p class="text-xs font-bold text-[#0E624C]">Materi</p><p class="font-display text-lg font-extrabold tabular-nums">${p.completedModules.length}/5</p></div>
+            <div class="rounded-2xl bg-[#FFFBEB] px-4 py-2.5 border border-[#FFD93D]"><p class="text-xs font-bold text-[#7A5D00]">LKPD</p><p class="font-display text-lg font-extrabold tabular-nums">${p.gameHistory.length}x</p></div>
+            <div class="rounded-2xl bg-[#EEF0FF] px-4 py-2.5 border border-[#7B8CFF]/50"><p class="text-xs font-bold text-[#3D4EC6]">Kuis Sumatif</p><p class="font-display text-lg font-extrabold tabular-nums">${latest ? latest.score : "-"}</p></div>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-start justify-between gap-3">
+          ${renderHelpBar()}
+          <button type="button" onclick="logoutStudent()" class="btn-hover rounded-xl bg-[#FFF0EC] px-4 py-2.5 font-display text-xs sm:text-sm font-bold text-[#B71C1C] border border-[#FF8E72] cursor-pointer">KELUAR</button>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        ${cards.map((c) => `
+          <div class="card-hover flex flex-col justify-between rounded-3xl p-5 shadow-sm border-2" style="background:${c.bg};border-color:${c.acc}">
+            <div>
+              <h2 class="font-display text-xl font-bold mb-1.5">${c.title}</h2>
+              <p class="text-sm text-[#263238]/85 mb-3">${c.desc}</p>
+            </div>
+            <div class="space-y-3">
+              <p class="text-xs font-bold text-[#263238]/75">${c.meta}</p>
+              <button type="button" onclick="navigate('${c.view}')" class="btn-hover w-full rounded-2xl px-4 py-3 font-display text-sm font-bold shadow-sm cursor-pointer ${c.dark ? "text-[#263238]" : "text-white"}" style="background:${c.grad}">${c.cta} →</button>
+            </div>
+          </div>`).join("")}
+      </section>
+    </main>
+  `;
+}
+
+// --- MATERI AJAR ---
+function selectMateri(idx) { soundClick(); state.materiIdx = idx; render(); }
+function chooseMateriQuiz(modId, idx) { soundClick(); state.materiSelected[modId] = idx; state.materiChecked[modId] = false; render(); }
+async function checkMateriQuiz(modId) {
+  state.materiChecked[modId] = true;
+  const mod = MATERI_MODULES.find((m) => m.id === modId);
+  if (state.materiSelected[modId] === mod.latihanSingkat.jawabanBenar) {
+    soundSuccess();
+    await completeModule(modId);
+  } else { soundError(); }
+  render();
+}
+async function completeModule(modId) {
+  if (!state.progress.completedModules.includes(modId)) {
+    state.progress.completedModules = [...state.progress.completedModules, modId].sort((a, b) => a - b);
+    saveLocalProgress(state.progress);
+    await syncModuleToSupabase(state.studentName, state.progress.completedModules);
+  }
+}
+async function nextMateri() {
+  const mod = MATERI_MODULES[state.materiIdx];
+  await completeModule(mod.id);
+  if (state.materiIdx < MATERI_MODULES.length - 1) {
+    soundClick(); state.materiIdx++; window.scrollTo({ top: 0, behavior: "smooth" }); render();
+  } else {
+    soundCelebrate(); fireConfetti(); navigate("menu");
+  }
+}
+function prevMateri() { if (state.materiIdx > 0) { soundClick(); state.materiIdx--; window.scrollTo({ top: 0, behavior: "smooth" }); render(); } }
+
+function renderMateri() {
+  const mod = MATERI_MODULES[state.materiIdx];
+  const pct = Math.round(((state.materiIdx + 1) / 5) * 100);
+  const sel = state.materiSelected[mod.id];
+  const chk = Boolean(state.materiChecked[mod.id]);
+  const right = sel === mod.latihanSingkat.jawabanBenar;
+
+  return `
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+      <section class="rounded-3xl bg-white p-6 shadow-md border border-[#16C79A]/30 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-xs sm:text-sm font-bold text-[#0E8F6D]">Menu Materi Ajar · Progres Materi ${mod.nomor}</p>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold">Belajar Pantun Melayu Kelas X</h1>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="rounded-2xl bg-[#FFF8E7] px-4 py-2 border border-[#FFD93D] font-display font-extrabold">${state.progress.completedModules.length}/5 Materi</div>
+            <button type="button" onclick="navigate('menu')" class="rounded-xl bg-slate-100 px-4 py-2.5 font-display text-xs sm:text-sm font-bold cursor-pointer">KEMBALI KE MENU</button>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span>Indikator: ${mod.nomor}</span><span>${pct}%</span></div>
+          <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden"><div class="h-full" style="width:${pct}%;background:linear-gradient(90deg,#16C79A,#FFD93D,#7B8CFF)"></div></div>
+        </div>
+        ${renderHelpBar()}
+      </section>
+
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        ${MATERI_MODULES.map((m, i) => `
+          <button type="button" onclick="selectMateri(${i})" class="card-hover rounded-2xl p-4 text-left border-2 cursor-pointer ${i === state.materiIdx ? "ring-2 ring-[#263238]" : ""}" style="background:${m.warnaLatar};border-color:${m.warnaAksen}">
+            <div class="flex justify-between mb-2"><span class="px-2 py-0.5 rounded-lg font-display text-xs font-extrabold" style="background:${m.warnaAksen}">${m.nomor}</span>${state.progress.completedModules.includes(m.id) ? '<span class="text-xs font-bold text-[#0E8F6D]">✓</span>' : ""}</div>
+            <p class="font-display text-sm font-bold">${m.judul}</p>
+          </button>`).join("")}
+      </section>
+
+      <article class="rounded-3xl bg-white p-6 sm:p-8 shadow-lg border-2 space-y-6" style="border-color:${mod.warnaAksen}">
+        <div>
+          <p class="font-display text-xs font-extrabold text-[#0E8F6D]">MATERI ${mod.nomor}</p>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold">${mod.judul}</h2>
+          <p class="mt-2 text-base text-[#263238]/85">${mod.ringkasan}</p>
+        </div>
+
+        <ul class="space-y-2.5">
+          ${mod.poinUtama.map((pt, i) => `<li class="flex items-start gap-3 rounded-2xl p-4 border border-slate-200" style="background:${mod.warnaLatar}"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-display text-xs font-extrabold" style="background:${mod.warnaAksen}">${i + 1}</span><span>${pt}</span></li>`).join("")}
+        </ul>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${mod.contohPantun.map((ex) => `
+            <div class="rounded-2xl bg-[#FFF8E7] p-5 border border-[#FFD93D] space-y-3">
+              <p class="text-xs font-extrabold text-[#7A5D00]">${ex.rima}</p>
+              <div class="rounded-xl bg-white p-4 font-semibold space-y-1">${ex.baris.map((b, bi) => `<p class="${bi >= 2 ? "font-bold text-[#0E624C]" : ""}">${b}</p>`).join("")}</div>
+              <p class="text-sm">${ex.penjelasan}</p>
+            </div>`).join("")}
+        </div>
+
+        <div class="rounded-2xl bg-[#EEF0FF] p-4 border border-[#7B8CFF]/50 text-sm"><strong>Tips Belajar:</strong> ${mod.tipsBelajar}</div>
+
+        <div class="rounded-2xl bg-[#F8FAFC] p-5 border-2 border-[#7B8CFF]/40 space-y-4">
+          <p class="font-display text-xs font-extrabold text-[#3D4EC6]">LATIHAN SINGKAT</p>
+          <h3 class="font-display text-base sm:text-lg font-bold">${mod.latihanSingkat.pertanyaan}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${mod.latihanSingkat.pilihan.map((opt, oi) => `<button type="button" onclick="chooseMateriQuiz(${mod.id}, ${oi})" class="rounded-xl p-3.5 text-left text-sm font-semibold border-2 cursor-pointer ${sel === oi ? "bg-[#EEF0FF] border-[#5B6EE1]" : "bg-white border-slate-200"}"><strong>${String.fromCharCode(65 + oi)}.</strong> ${opt}</button>`).join("")}
+          </div>
+          <button type="button" ${sel === undefined ? "disabled" : ""} onclick="checkMateriQuiz(${mod.id})" class="btn-hover rounded-xl px-5 py-2.5 font-display text-sm font-bold text-white cursor-pointer disabled:opacity-50" style="background:linear-gradient(135deg,#5B6EE1,#7B8CFF)">Periksa Latihan Singkat</button>
+          ${chk ? `<div class="rounded-xl p-4 border ${right ? "bg-[#E9FBF5] border-[#16C79A]" : "bg-[#FFF0EC] border-[#FF8E72]"}"><p class="font-bold">${right ? "Berhasil! Hebat, kamu semakin memahami pantun!" : "Belum tepat, jangan menyerah!"}</p><p class="text-sm mt-1">${mod.latihanSingkat.penjelasan}</p></div>` : ""}
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-3 pt-4 border-t border-slate-100">
+          <button type="button" ${state.materiIdx === 0 ? "disabled" : ""} onclick="prevMateri()" class="rounded-xl bg-slate-100 px-5 py-3 font-display text-sm font-bold disabled:opacity-40 cursor-pointer">← SEBELUMNYA</button>
+          <button type="button" onclick="nextMateri()" class="btn-hover rounded-xl px-6 py-3 font-display text-sm font-bold text-white cursor-pointer" style="background:linear-gradient(135deg,#0FA982,#16C79A)">${state.materiIdx < 4 ? "SELANJUTNYA →" : "Selesai 5/5 · Ke Menu"}</button>
+        </div>
+      </article>
+    </main>
+  `;
+}
+
+// --- LKPD 1: SUSUN PANTUN ---
+function startGame1() {
+  soundClick();
+  const r = GAME1_ROUNDS[0].barisBenar;
+  state.g1Phase = "playing"; state.g1Idx = 0; state.g1Order = [r[2], r[0], r[3], r[1]];
+  state.g1Checked = false; state.g1Score = 0; state.g1Correct = 0;
+  render();
+}
+function moveG1Line(from, to) {
+  if (state.g1Checked || to < 0 || to > 3) return;
+  soundClick();
+  const arr = [...state.g1Order];
+  const [m] = arr.splice(from, 1);
+  arr.splice(to, 0, m);
+  state.g1Order = arr;
+  render();
+}
+function checkG1() {
+  const r = GAME1_ROUNDS[state.g1Idx];
+  const ok = state.g1Order.every((l, i) => l === r.barisBenar[i]);
+  state.g1Checked = true;
+  if (ok) { soundSuccess(); state.g1Score += 20; state.g1Correct++; } else { soundError(); }
+  render();
+}
+async function nextG1() {
+  if (state.g1Idx < GAME1_ROUNDS.length - 1) {
+    soundClick(); state.g1Idx++;
+    const r = GAME1_ROUNDS[state.g1Idx].barisBenar;
+    state.g1Order = [r[2], r[0], r[3], r[1]];
+    state.g1Checked = false;
+    render();
+  } else {
+    state.g1Phase = "summary";
+    const entry = { id: "g1_" + Date.now(), gameId: "game1", gameTitle: "LKPD 1: Susun Pantun", score: state.g1Score, maxScore: 100, details: `${state.g1Correct}/5 pantun tepat`, playedAt: new Date().toISOString() };
+    state.progress.gameHistory = [entry, ...state.progress.gameHistory];
+    saveLocalProgress(state.progress);
+    if (state.g1Score >= 60) { soundCelebrate(); fireConfetti(); }
+    render();
+    const ok = await syncGameToSupabase(state.studentName, entry);
+    if (ok) showToast("Nilai LKPD 1 berhasil masuk ke Supabase!");
+  }
+}
+
+function renderGame1() {
+  const r = GAME1_ROUNDS[state.g1Idx];
+  const ok = state.g1Order.every((l, i) => l === r.barisBenar[i]);
+  const mot = getMotivation(state.g1Score);
+  return `
+    <main class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+      <section class="rounded-3xl bg-white p-6 shadow-md border-2 border-[#FFD93D] space-y-4">
+        <div class="flex flex-wrap justify-between gap-3">
+          <div><p class="text-xs font-extrabold text-[#7A5D00]">LKPD 1 · STRUKTUR PANTUN</p><h1 class="font-display text-2xl sm:text-3xl font-extrabold">LKPD 1: Susun Pantun</h1></div>
+          <button type="button" onclick="navigate('menu')" class="rounded-xl bg-slate-100 px-4 py-2.5 font-display text-xs sm:text-sm font-bold cursor-pointer">KEMBALI KE MENU</button>
+        </div>
+        ${renderHelpBar()}
+      </section>
+      ${state.g1Phase === "intro" ? `
+        <section class="rounded-3xl bg-white p-8 shadow-lg border border-[#FFD93D] text-center space-y-5">
+          <h2 class="font-display text-2xl font-extrabold">Siap Menyusun Baris Pantun yang Acak?</h2>
+          <p class="max-w-xl mx-auto">Susun 4 baris pantun menggunakan tombol naik-turun atau drag and drop menjadi sampiran dan isi yang tepat!</p>
+          <button type="button" onclick="startGame1()" class="btn-hover rounded-2xl px-8 py-4 font-display text-base font-extrabold text-[#263238] shadow-md cursor-pointer" style="background:linear-gradient(135deg,#FFD93D,#FFB300)">MULAI BERMAIN</button>
+        </section>` : state.g1Phase === "playing" ? `
+        <section class="rounded-3xl bg-white p-6 sm:p-8 shadow-lg border border-slate-200 space-y-5">
+          <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+            <p class="text-xs font-extrabold text-[#0E8F6D]">Ronde ${state.g1Idx + 1}/5 · ${r.tema}</p>
+            <div class="rounded-xl bg-[#FFFBEB] px-4 py-1.5 border border-[#FFD93D] font-display font-extrabold">Skor: ${state.g1Score}</div>
+          </div>
+          <div class="rounded-2xl bg-[#FFF8E7] p-4 border border-[#FFD93D]/60 text-sm"><strong>Petunjuk:</strong> ${r.petunjukMakna}</div>
+          <div class="space-y-3">
+            ${state.g1Order.map((line, i) => `
+              <div draggable="${!state.g1Checked}" ondragstart="state.g1DragIdx=${i}" ondragover="event.preventDefault()" ondrop="moveG1Line(state.g1DragIdx, ${i})" class="flex items-center justify-between gap-3 rounded-2xl p-4 border-2 ${state.g1Checked ? (line === r.barisBenar[i] ? "bg-[#E9FBF5] border-[#16C79A]" : "bg-[#FFF0EC] border-[#FF8E72]") : "bg-[#F8FAFC] border-slate-200 cursor-grab"}">
+                <div class="flex items-center gap-3"><span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFD93D] font-display text-xs font-extrabold">${i + 1}</span><div><p class="text-xs font-bold text-slate-500">${i < 2 ? "Sampiran" : "Isi"}</p><p class="font-bold">${line}</p></div></div>
+                ${!state.g1Checked ? `<div class="flex gap-1.5"><button type="button" ${i === 0 ? "disabled" : ""} onclick="moveG1Line(${i},${i - 1})" class="h-9 w-9 rounded-xl bg-white border border-slate-300 font-bold disabled:opacity-35 cursor-pointer">▲</button><button type="button" ${i === 3 ? "disabled" : ""} onclick="moveG1Line(${i},${i + 1})" class="h-9 w-9 rounded-xl bg-white border border-slate-300 font-bold disabled:opacity-35 cursor-pointer">▼</button></div>` : ""}
+              </div>`).join("")}
+          </div>
+          ${state.g1Checked ? `<div class="rounded-2xl p-4 border ${ok ? "bg-[#E9FBF5] border-[#16C79A]" : "bg-[#FFF0EC] border-[#FF8E72]"}"><p class="font-bold">${ok ? "Berhasil! (+20 Poin)" : "Belum tepat!"}</p><p class="text-sm mt-1">${r.penjelasan}</p></div>` : ""}
+          <div class="flex justify-between pt-2">
+            <button type="button" onclick="startGame1()" class="rounded-xl bg-slate-100 px-4 py-3 font-display text-sm font-bold cursor-pointer">ULANGI</button>
+            ${!state.g1Checked ? `<button type="button" onclick="checkG1()" class="btn-hover rounded-xl px-6 py-3 font-display text-sm font-bold text-white cursor-pointer" style="background:linear-gradient(135deg,#0FA982,#16C79A)">PERIKSA JAWABAN</button>` : `<button type="button" onclick="nextG1()" class="btn-hover rounded-xl px-6 py-3 font-display text-sm font-bold text-white cursor-pointer" style="background:linear-gradient(135deg,#5B6EE1,#7B8CFF)">${state.g1Idx < 4 ? "RONDE BERIKUTNYA" : "LIHAT SKOR AKHIR"}</button>`}
+          </div>
+        </section>` : `
+        <section class="rounded-3xl bg-white p-8 shadow-lg border-2 border-[#16C79A] text-center space-y-5">
+          <p class="font-display text-sm font-extrabold text-[#0E8F6D]">${mot.judul}</p>
+          <h2 class="font-display text-3xl font-extrabold">Skor Akhir: ${state.g1Score} / 100</h2>
+          <p class="font-bold text-[#5B6EE1]">${mot.pesan}</p>
+          <div class="flex justify-center gap-3"><button type="button" onclick="startGame1()" class="rounded-xl bg-[#FFD93D] px-6 py-3 font-display text-sm font-bold cursor-pointer">ULANGI</button><button type="button" onclick="navigate('menu')" class="rounded-xl px-6 py-3 font-display text-sm font-bold text-white cursor-pointer" style="background:linear-gradient(135deg,#0FA982,#5B6EE1)">KEMBALI KE MENU</button></div>
+        </section>`}
+    </main>
+  `;
+}
+
+// --- LKPD 2: TEBAK JENIS PANTUN ---
+function startGame2() { soundClick(); state.g2Phase = "playing"; state.g2Idx = 0; state.g2Choice = ""; state.g2Answered = false; state.g2Score = 0; state.g2Correct = 0; render(); }
+function pickG2(opt) { if (state.g2Answered) return; soundClick(); state.g2Choice = opt; render(); }
+function checkG2() {
+  if (!state.g2Choice || state.g2Answered) return;
+  state.g2Answered = true;
+  if (state.g2Choice === GAME2_ROUNDS[state.g2Idx].jenisBenar) { soundSuccess(); state.g2Score += 20; state.g2Correct++; } else { soundError(); }
+  render();
+}
+async function nextG2() {
+  if (state.g2Idx < GAME2_ROUNDS.length - 1) { soundClick(); state.g2Idx++; state.g2Choice = ""; state.g2Answered = false; render(); }
+  else {
+    state.g2Phase = "summary";
+    const entry = { id: "g2_" + Date.now(), gameId: "game2", gameTitle: "LKPD 2: Tebak Jenis Pantun", score: state.g2Score, maxScore: 120, details: `${state.g2Correct}/6 tebakan benar`, playedAt: new Date().toISOString() };
+    state.progress.gameHistory = [entry, ...state.progress.gameHistory];
+    saveLocalProgress(state.progress);
+    if (state.g2Score >= 80) { soundCelebrate(); fireConfetti(); }
+    render();
+    const ok = await syncGameToSupabase(state.studentName, entry);
+    if (ok) showToast("Nilai LKPD 2 berhasil masuk ke Supabase!");
+  }
+}
+
+function renderGame2() {
+  const r = GAME2_ROUNDS[state.g2Idx];
+  const mot = getMotivation(Math.round((state.g2Score / 120) * 100));
+  return `
+    <main class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+      <section class="rounded-3xl bg-white p-6 shadow-md border-2 border-[#FF8E72] space-y-4">
+        <div class="flex flex-wrap justify-between gap-3">
+          <div><p class="text-xs font-extrabold text-[#C64B2C]">LKPD 2 · ANALISIS MAKNA</p><h1 class="font-display text-2xl sm:text-3xl font-extrabold">LKPD 2: Tebak Jenis Pantun</h1></div>
+          <button type="button" onclick="navigate('menu')" class="rounded-xl bg-slate-100 px-4 py-2.5 font-display text-xs sm:text-sm font-bold cursor-pointer">KEMBALI KE MENU</button>
+        </div>
+        ${renderHelpBar()}
+      </section>
+      ${state.g2Phase === "intro" ? `
+        <section class="rounded-3xl bg-white p-8 shadow-lg border border-[#FF8E72] text-center space-y-5">
+          <h2 class="font-display text-2xl font-extrabold">Tantangan Menebak Jenis Pantun!</h2>
+          <p class="max-w-xl mx-auto">Baca isi setiap pantun lalu pilih jenis yang sesuai untuk mengumpulkan poin sebanyak-banyaknya!</p>
+          <button type="button" onclick="startGame2()" class="btn-hover rounded-2xl px-8 py-4 font-display text-base font-extrabold text-white shadow-md cursor-pointer" style="background:linear-gradient(135deg,#F06D4E,#FF8E72)">MULAI BERMAIN</button>
+        </section>` : state.g2Phase === "playing" ? `
+        <section class="rounded-3xl bg-white p-6 sm:p-8 shadow-lg border border-slate-200 space-y-5">
+          <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+            <p class="text-xs font-extrabold text-[#C64B2C]">Soal ${state.g2Idx + 1}/6</p>
+            <div class="rounded-xl bg-[#FFF0EC] px-4 py-1.5 border border-[#FF8E72] font-display font-extrabold">Poin: ${state.g2Score}</div>
+          </div>
+          <div class="rounded-2xl bg-[#FFF8E7] p-6 border border-[#FFD93D] text-center space-y-1.5">
+            ${r.baris.map((b, i) => `<p class="text-base sm:text-lg ${i >= 2 ? "font-extrabold" : "font-semibold text-[#263238]/80"}">${b}</p>`).join("")}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${r.pilihan.map((opt) => {
+              const cls = state.g2Answered ? (opt === r.jenisBenar ? "bg-[#E9FBF5] border-[#16C79A]" : opt === state.g2Choice ? "bg-[#FFF0EC] border-[#FF8E72]" : "bg-white border-slate-200") : (state.g2Choice === opt ? "bg-[#EEF0FF] border-[#5B6EE1]" : "bg-white border-slate-200");
+              return `<button type="button" ${state.g2Answered ? "disabled" : ""} onclick="pickG2('${opt}')" class="rounded-2xl p-4 text-left font-display font-bold border-2 cursor-pointer ${cls}">${opt}</button>`;
+            }).join("")}
+          </div>
+          ${state.g2Answered ? `<div class="rounded-2xl p-4 border ${state.g2Choice === r.jenisBenar ? "bg-[#E9FBF5] border-[#16C79A]" : "bg-[#FFF0EC] border-[#FF8E72]"}"><p class="font-bold">${state.g2Choice === r.jenisBenar ? "Tepat sekali! (+20 Poin)" : "Kurang tepat. Jawaban benar: " + r.jenisBenar}</p><p class="text-sm mt-1">${r.penjelasan}</p></div>` : ""}
+          <div class="flex justify-between pt-2">
+            <button type="button" onclick="startGame2()" class="rounded-xl bg-slate-100 px-4 py-3 font-display text-sm font-bold cursor-pointer">ULANGI</button>
+            ${!state.g2Answered ? `<button type="button" ${!state.g2Choice ? "disabled" : ""} onclick="checkG2()" class="btn-hover rounded-xl px-7 py-3 font-display text-sm font-bold text-white disabled:opacity-45 cursor-pointer" style="background:linear-gradient(135deg,#F06D4E,#FF8E72)">JAWAB</button>` : `<button type="button" onclick="nextG2()" class="btn-hover rounded-xl px-6 py-3 font-display text-sm font-bold text-white cursor-pointer" style="background:linear-gradient(135deg,#0FA982,#5B6EE1)">${state.g2Idx < 5 ? "SOAL BERIKUTNYA" : "LIHAT SKOR AKHIR"}</button>`}
+          </div>
+        </section>` : `
+        <section class="rounded-3xl bg-white p-8 shadow-lg border-2 border-[#16C79A] text-center space-y-5">
+          <p class="font-display text-sm font-extrabold text-[#0E8F6D]">${mot.judul}</p>
+          <h2 class="font-display text-3xl font-extrabold">Total Poin: ${state.g2Score} / 120</h2>
+          <p class="font-bold text-[#5B6EE1]">${mot.pesan}</p>
+          <div class="flex justify-center gap-3"><button type="button" onclick="startGame2()" class="rounded-xl bg-[#FFD93D] px-6 py-3 font-display text-sm font-bold cursor-pointer">ULANGI</button><button type="button" onclick="navigate('menu')" class="rounded-xl px-6 py-3 font-display text-sm font-bold text-white cursor-pointer" style="background:linear-gradient(135deg,#0FA982,#5B6EE1)">KEMBALI KE MENU</button></div>
+        </section>`}
+    </main>
+  `;
+}
+
+// --- LKPD 3: LENGKAPI PANTUN ---
+function startGame3() { soundClick(); state.g3Phase = "playing"; state.g3Idx = 0; state.g3Choice = null; state.g3Checked = false; state.g3Score = 0; state.g3Correct = 0; render(); }
+function pickG3(i) { if (state.g3Checked) return; soundClick(); state.g3Choice = i; render(); }
+function checkG3() {
+  if (state.g3Choice === null || state.g3Checked) return;
+  state.g3Checked = true;
+  if (state.g3Choice === GAME3_ROUNDS[state.g3Idx].jawabanBenar) { soundSuccess(); state.g3Score += 20; state.g3Correct++; } else { soundError(); }
+  render();
+}
+async function nextG3() {
+  if (state.g3Idx < GAME3_ROUNDS.length - 1) { soundClick(); state.g3Idx++; state.g3Choice = null; state.g3Checked = false; render(); }
+  else {
+    state.g3Phase = "summary";
+    const entry = { id: "g3_" + Date.now(), gameId: "game3", gameTitle: "LKPD 3: Lengkapi Pantun", score: state.g3Score, maxScore: 100, details: `${state.g3Correct}/5 dilengkapi tepat`, playedAt: new Date().toISOString() };
+    state.progress.gameHistory = [entry, ...state.progress.gameHistory];
+    saveLocalProgress(state.progress);
+    if (state.g3Score >= 60) { soundCelebrate(); fireConfetti(); }
+    render();
+    const ok = await syncGameToSupabase(state.studentName, entry);
+    if (ok) showToast("Nilai LKPD 3 berhasil masuk ke Supabase!");
+  }
+}
+
+function renderGame3() {
+  const r = GAME3_ROUNDS[state.g3Idx];
+  const mot = getMotivation(state.g3Score);
+  return `
+    <main class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+      <section class="rounded-3xl bg-white p-6 shadow-md border-2 border-[#FF80AB] space-y-4">
+        <div class="flex flex-wrap justify-between gap-3">
+          <div><p class="text-xs font-extrabold text-[#B82A60]">LKPD 3 · KECOCOKAN RIMA &amp; MAKNA</p><h1 class="font-display text-2xl sm:text-3xl font-extrabold">LKPD 3: Lengkapi Pantun</h1></div>
+          <button type="button" onclick="navigate('menu')" class="rounded-xl bg-slate-100 px-4 py-2.5 font-display text-xs sm:text-sm font-bold cursor-pointer">KEMBALI KE MENU</button>
+        </div>
+        ${renderHelpBar()}
+      </section>
+      ${state.g3Phase === "intro" ? `
+        <section class="rounded-3xl bg-white p-8 shadow-lg border border-[#FF80AB] text-center space-y-5">
+          <h2 class="font-display text-2xl font-extrabold">Lengkapi Baris Pantun yang Hilang!</h2>
+          <p class="max-w-xl mx-auto">Perhatikan rima akhir a-b-a-b dan makna pantun untuk melengkapi bagian yang kosong!</p>
+          <button type="button" onclick="startGame3()" class="btn-hover rounded-2xl px-8 py-4 font-display text-base font-extrabold text-white shadow-md cursor-pointer" style="background:linear-gradient(135deg,#E8558A,#FF80AB)">MULAI BERMAIN</button>
+        </section>` : state.g3Phase === "playing" ? `
+        <section class="rounded-3xl bg-white p-6 sm:p-8 shadow-lg border border-slate-200 space-y-5">
+          <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+            <p class="text-xs font-extrabold text-[#B82A60]">Tantangan ${state.g3Idx + 1}/5</p>
+            <div class="rounded-xl bg-[#FFF0F5] px-4 py-1.5 border border-[#FF80AB] font-display font-extrabold">Skor: ${state.g3Score}</div>
+          </div>
+          <div class="rounded-2xl bg-[#FFF8E7] p-5 border border-[#FFD93D] space-y-2">
+            ${r.barisLengkap.map((line, i) => {
+              const blank = i === r.indeksKosong;
+              const txt = blank ? (state.g3Choice !== null ? r.pilihan[state.g3Choice] : "..............................................") : line;
+              return `<div class="rounded-xl px-4 py-2.5 ${blank ? "bg-white border-2 border-dashed border-[#E8558A] font-extrabold text-[#B82A60]" : "font-semibold"}"><span class="text-xs text-slate-400 mr-2">Baris ${i + 1}:</span>${txt}</div>`;
+            }).join("")}
+          </div>
+          <div class="rounded-2xl bg-[#EEF0FF] p-4 border border-[#7B8CFF]/40 text-sm"><strong>Petunjuk:</strong> ${r.petunjukRima}</div>
+          <div class="space-y-2.5">
+            ${r.pilihan.map((opt, i) => {
+              const cls = state.g3Checked ? (i === r.jawabanBenar ? "bg-[#E9FBF5] border-[#16C79A]" : i === state.g3Choice ? "bg-[#FFF0EC] border-[#FF8E72]" : "bg-white border-slate-200") : (state.g3Choice === i ? "bg-[#FFF0F5] border-[#E8558A]" : "bg-white border-slate-200");
+              return `<button type="button" ${state.g3Checked ? "disabled" : ""} onclick="pickG3(${i})" class="w-full rounded-2xl p-4 text-left font-semibold border-2 cursor-pointer ${cls}"><strong>${String.fromCharCode(65 + i)}.</strong> ${opt}</button>`;
+            }).join("")}
+          </div>
+          ${state.g3Checked ? `<div class="rounded-2xl p-4 border ${state.g3Choice === r.jawabanBenar ? "bg-[#E9FBF5] border-[#16C79A]" : "bg-[#FFF0EC] border-[#FF8E72]"}"><p class="font-bold">${state.g3Choice === r.jawabanBenar ? "Hebat! (+20 Poin)" : "Belum tepat."}</p><p class="text-sm mt-1">${r.penjelasan}</p></div>` : ""}
+          <div class="flex justify-between pt-2">
+            <button type="button" onclick="startGame3()" class="rounded-xl bg-slate-100 px-4 py-3 font-display text-sm font-bold cursor-pointer">ULANGI</button>
+            ${!state.g3Checked ? `<button type="button" ${state.g3Choice === null ? "disabled" : ""} onclick="checkG3()" class="btn-hover rounded-xl px-7 py-3 font-display text-sm font-bold text-white disabled:opacity-45 cursor-pointer" style="background:linear-gradient(135deg,#E8558A,#FF80AB)">PERIKSA</button>` : `<button type="button" onclick="nextG3()" class="btn-hover rounded-xl px-6 py-3 font-display text-sm font-bold text-white cursor-pointer" style="background:linear-gradient(135deg,#0FA982,#5B6EE1)">${state.g3Idx < 4 ? "TANTANGAN BERIKUTNYA" : "LIHAT SKOR AKHIR"}</button>`}
+          </div>
+        </section>` : `
+        <section class="rounded-3xl bg-white p-8 shadow-lg border-2 border-[#16C79A] text-center space-y-5">
+          <p class="font-display text-sm font-extrabold text-[#0E8F6D]">${mot.judul}</p>
+          <h2 class="font-display text-3xl font-extrabold">Skor Akhir: ${state.g3Score} / 100</h2>
+          <p class="font-bold text-[#5B6EE1]">${mot.pesan}</p>
+          <div class="flex justify-center gap-3"><button type="button" onclick="startGame3()" class="rounded-xl bg-[#FFD93D] px-6 py-3 font-display text-sm font-bold cursor-pointer">ULANGI</button><button type="button" onclick="navigate('menu')" class="rounded-xl px-6 py-3 font-display text-sm font-bold text-white cursor-pointer" style="background:linear-gradient(135deg,#0FA982,#5B6EE1)">KEMBALI KE MENU</button></div>
+        </section>`}
+    </main>
+  `;
+}
+
+// --- KUIS SUMATIF 20 SOAL ---
+function startQuiz() { soundClick(); state.quizPhase = "active"; state.quizIdx = 0; state.quizAnswers = {}; state.lastQuizResult = null; render(); }
+function selectQuizOpt(qid, oi) { soundClick(); state.quizAnswers[qid] = oi; render(); }
+function goQuizIdx(idx) { soundClick(); state.quizIdx = idx; render(); }
+function openConfirmModal() {
+  const ansCount = Object.keys(state.quizAnswers).length;
+  const unans = 20 - ansCount;
+  document.getElementById("confirm-modal-text").innerHTML = `Kamu telah menjawab <strong>${ansCount} dari 20</strong> soal.${unans > 0 ? `<span class="block mt-2 font-bold text-[#B71C1C]">Masih ada ${unans} soal belum dijawab! Pastikan semua soal sudah dijawab sebelum mengakhiri kuis.</span>` : ""}`;
+  document.getElementById("confirm-modal").classList.remove("hidden");
+}
+function closeConfirmModal() { document.getElementById("confirm-modal").classList.add("hidden"); }
+async function submitQuizNow() {
+  closeConfirmModal();
+  let correct = 0;
+  QUIZ_QUESTIONS.forEach((q) => { if (state.quizAnswers[q.id] === q.jawabanBenar) correct++; });
+  const score = Math.round((correct / 20) * 100);
+  const record = {
+    id: "quiz_" + Date.now(), studentName: state.studentName, score, correctCount: correct,
+    wrongCount: 20 - correct, totalQuestions: 20, answers: { ...state.quizAnswers }, submittedAt: new Date().toISOString()
+  };
+  state.progress.quizResults = [record, ...state.progress.quizResults];
+  saveLocalProgress(state.progress);
+  state.lastQuizResult = record;
+  state.quizPhase = "done";
+  if (score >= 70) { soundCelebrate(); fireConfetti(); } else { soundError(); }
+  render();
+  const ok = await syncQuizToSupabase(record);
+  if (ok) showToast("Nilai Kuis Sumatif berhasil masuk ke Supabase!");
+}
+
+function renderKuis() {
+  const q = QUIZ_QUESTIONS[state.quizIdx];
+  const ansCount = Object.keys(state.quizAnswers).length;
+  const mot = state.lastQuizResult ? getMotivation(state.lastQuizResult.score) : null;
+  return `
+    <main class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+      <section class="rounded-3xl bg-white p-6 shadow-md border-2 border-[#7B8CFF] space-y-4">
+        <div class="flex flex-wrap justify-between gap-3">
+          <div><p class="text-xs font-extrabold text-[#3D4EC6]">EVALUASI PEMBELAJARAN · 20 SOAL</p><h1 class="font-display text-2xl sm:text-3xl font-extrabold">Kuis Sumatif Pantun Cerdas</h1></div>
+          <button type="button" onclick="navigate('menu')" class="rounded-xl bg-slate-100 px-4 py-2.5 font-display text-xs sm:text-sm font-bold cursor-pointer">KEMBALI KE MENU</button>
+        </div>
+        ${renderHelpBar()}
+      </section>
+      ${state.quizPhase === "intro" ? `
+        <section class="rounded-3xl bg-white p-6 sm:p-8 shadow-lg border border-[#7B8CFF]/50 space-y-5">
+          <div class="inline-block rounded-xl bg-[#EEF0FF] px-3.5 py-2 text-sm font-bold text-[#3D4EC6]">Nama Siswa: ${escapeHtml(state.studentName)}</div>
+          <h2 class="font-display text-2xl font-extrabold">Petunjuk Sebelum Memulai Kuis Sumatif (20 Soal)</h2>
+          <ul class="space-y-2 text-sm sm:text-base">
+            <li>1. Pastikan nama siswa sudah benar.</li>
+            <li>2. Kuis terdiri atas tepat 20 soal pilihan ganda (4 pilihan jawaban).</li>
+            <li>3. Gunakan tombol SOAL BERIKUTNYA, SOAL SEBELUMNYA, atau grid nomor soal 1–20.</li>
+            <li>4. Setelah selesai, klik SELESAIKAN KUIS dan konfirmasi pengumpulan jawaban.</li>
+          </ul>
+          <div class="rounded-2xl bg-[#FFF0EC] p-4 border border-[#FF8E72] text-sm font-bold text-[#B71C1C]">Peringatan: Pastikan semua soal sudah dijawab sebelum mengakhiri kuis.</div>
+          <button type="button" onclick="startQuiz()" class="btn-hover rounded-2xl px-8 py-4 font-display text-base font-extrabold text-white shadow-md cursor-pointer" style="background:linear-gradient(135deg,#5B6EE1,#16C79A)">MULAI KUIS SUMATIF (20 SOAL)</button>
+        </section>` : state.quizPhase === "active" ? `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <section class="lg:col-span-8 rounded-3xl bg-white p-6 sm:p-8 shadow-lg border border-slate-200 space-y-5">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+              <p class="font-display text-xs font-extrabold text-[#5B6EE1]">Soal ${state.quizIdx + 1}/20 · ${q.topik}</p>
+              <p class="text-xs font-bold text-[#0E624C] tabular-nums">Terjawab: ${ansCount}/20</p>
+            </div>
+            <h2 class="font-display text-lg font-bold whitespace-pre-line">${q.id}. ${escapeHtml(q.pertanyaan)}</h2>
+            ${q.kutipanPantun ? `<div class="rounded-2xl bg-[#FFF8E7] p-4 border border-[#FFD93D] font-semibold space-y-1">${q.kutipanPantun.map((b, i) => `<p class="${i >= 2 ? "font-bold text-[#0E624C]" : ""}">${b}</p>`).join("")}</div>` : ""}
+            <div class="space-y-3">
+              ${q.pilihan.map((opt, oi) => `<button type="button" onclick="selectQuizOpt(${q.id}, ${oi})" class="w-full flex items-start gap-3 rounded-2xl p-4 text-left border-2 cursor-pointer ${state.quizAnswers[q.id] === oi ? "bg-[#EEF0FF] border-[#5B6EE1]" : "bg-white border-slate-200"}"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-display text-xs font-extrabold ${state.quizAnswers[q.id] === oi ? "bg-[#5B6EE1] text-white" : "bg-slate-100"}">${String.fromCharCode(65 + oi)}</span><span>${opt}</span></button>`).join("")}
+            </div>
+            <div class="flex flex-wrap justify-between gap-3 pt-3 border-t border-slate-100">
+              <button type="button" ${state.quizIdx === 0 ? "disabled" : ""} onclick="goQuizIdx(${state.quizIdx - 1})" class="rounded-xl bg-slate-100 px-4 py-3 font-display text-xs sm:text-sm font-bold disabled:opacity-40 cursor-pointer">← SOAL SEBELUMNYA</button>
+              <div class="flex gap-2">
+                ${state.quizIdx < 19 ? `<button type="button" onclick="goQuizIdx(${state.quizIdx + 1})" class="btn-hover rounded-xl px-5 py-3 font-display text-xs sm:text-sm font-bold text-white cursor-pointer" style="background:linear-gradient(135deg,#5B6EE1,#7B8CFF)">SOAL BERIKUTNYA →</button>` : ""}
+                <button type="button" onclick="openConfirmModal()" class="btn-hover rounded-xl px-5 py-3 font-display text-xs sm:text-sm font-bold text-white shadow-md cursor-pointer" style="background:linear-gradient(135deg,#0FA982,#16C79A)">SELESAIKAN KUIS</button>
+              </div>
+            </div>
+          </section>
+          <aside class="lg:col-span-4 rounded-3xl bg-white p-5 shadow-lg border border-slate-200 space-y-4 h-fit">
+            <h3 class="font-display text-base font-bold">Indikator Nomor Soal (1–20)</h3>
+            <div class="grid grid-cols-5 gap-2">
+              ${QUIZ_QUESTIONS.map((qq, idx) => `<button type="button" onclick="goQuizIdx(${idx})" class="h-10 rounded-xl font-display text-sm font-extrabold border-2 cursor-pointer ${state.quizAnswers[qq.id] !== undefined ? "bg-[#16C79A] border-[#0E9F79]" : "bg-white border-slate-200"} ${idx === state.quizIdx ? "ring-2 ring-[#5B6EE1] ring-offset-1" : ""}">${qq.id}</button>`).join("")}
+            </div>
+            <div class="rounded-2xl bg-[#FFF8E7] p-3 border border-[#FFD93D] text-xs font-semibold">
+              <p>Terjawab: ${ansCount} · Belum: ${20 - ansCount}</p>
+              <p class="text-[#B71C1C] font-bold mt-1">Pastikan semua soal sudah dijawab sebelum mengakhiri kuis.</p>
+            </div>
+          </aside>
+        </div>` : `
+        <section class="rounded-3xl bg-white p-8 shadow-lg border-2 border-[#16C79A] text-center space-y-5">
+          <p class="font-display text-sm font-extrabold text-[#0E8F6D]">${mot.judul} · ${escapeHtml(state.studentName)}</p>
+          <h2 class="font-display text-4xl font-extrabold">Nilai Kuis Sumatif: ${state.lastQuizResult.score} / 100</h2>
+          <p class="text-lg font-bold text-[#5B6EE1]">${mot.pesan}</p>
+          <p class="text-sm">Benar: <strong>${state.lastQuizResult.correctCount}</strong> · Salah: <strong>${state.lastQuizResult.wrongCount}</strong></p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button type="button" onclick="state.showReview=true; navigate('hasil')" class="btn-hover rounded-2xl px-6 py-3.5 font-display text-sm font-extrabold text-white cursor-pointer" style="background:linear-gradient(135deg,#5B6EE1,#16C79A)">LIHAT PEMBAHASAN &amp; HASIL BELAJAR</button>
+            <button type="button" onclick="startQuiz()" class="rounded-2xl bg-[#FFD93D] px-5 py-3.5 font-display text-sm font-bold cursor-pointer">ULANGI KUIS</button>
+          </div>
+        </section>`}
+    </main>
+  `;
+}
+
+// --- HASIL BELAJAR ---
+function toggleReview() { state.showReview = !state.showReview; render(); }
+
+function renderHasil() {
+  const latest = state.progress.quizResults[0];
+  const mot = latest ? getMotivation(latest.score) : null;
+  return `
+    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+      <section class="rounded-3xl bg-white p-6 shadow-md border-2 border-[#16C79A] space-y-4">
+        <div class="flex flex-wrap justify-between gap-3">
+          <div><p class="text-xs font-extrabold text-[#0E8F6D]">REKAP NILAI &amp; PEMBAHASAN · ${escapeHtml(state.studentName)}</p><h1 class="font-display text-2xl sm:text-3xl font-extrabold">Hasil Belajar PANTUN CERDAS</h1></div>
+          <div class="flex gap-2">
+            <button type="button" onclick="navigate('menu')" class="rounded-xl bg-slate-100 px-4 py-2.5 font-display text-xs sm:text-sm font-bold cursor-pointer">KEMBALI</button>
+            <button type="button" onclick="navigate('beranda')" class="rounded-xl bg-[#FFF8E7] px-4 py-2.5 font-display text-xs sm:text-sm font-bold border border-[#FFD93D] cursor-pointer">KEMBALI KE BERANDA</button>
+          </div>
+        </div>
+        ${renderHelpBar()}
+      </section>
+
+      <section class="rounded-3xl bg-white p-6 sm:p-8 shadow-lg border border-slate-200">
+        ${latest ? `
+          <div class="space-y-4">
+            <p class="font-display text-sm font-extrabold text-[#0E8F6D]">NILAI KUIS SUMATIF TERBARU (20 SOAL)</p>
+            <div class="flex flex-wrap items-baseline gap-4"><span class="font-display text-5xl font-extrabold">${latest.score}</span><span class="text-lg font-bold text-slate-400">/ 100</span><span class="font-display font-bold text-[#5B6EE1]">· ${mot.pesan}</span></div>
+            <div class="grid grid-cols-3 gap-3 max-w-lg">
+              <div class="rounded-2xl bg-[#E9FBF5] p-3 border border-[#16C79A]"><p class="text-xs font-bold text-[#0E624C]">Benar</p><p class="font-display text-2xl font-extrabold">${latest.correctCount}</p></div>
+              <div class="rounded-2xl bg-[#FFF0EC] p-3 border border-[#FF8E72]"><p class="text-xs font-bold text-[#B71C1C]">Salah</p><p class="font-display text-2xl font-extrabold">${latest.wrongCount}</p></div>
+              <div class="rounded-2xl bg-[#EEF0FF] p-3 border border-[#7B8CFF]"><p class="text-xs font-bold text-[#3D4EC6]">Materi</p><p class="font-display text-2xl font-extrabold">${state.progress.completedModules.length}/5</p></div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" onclick="toggleReview()" class="btn-hover rounded-2xl px-6 py-3 font-display text-sm font-extrabold text-white cursor-pointer" style="background:linear-gradient(135deg,#5B6EE1,#16C79A)">${state.showReview ? "TUTUP PEMBAHASAN" : "LIHAT PEMBAHASAN"}</button>
+              <button type="button" onclick="navigate('kuis')" class="rounded-2xl bg-[#FFD93D] px-5 py-3 font-display text-sm font-bold cursor-pointer">Kerjakan Ulang Kuis Sumatif</button>
+            </div>
+          </div>` : `
+          <div class="text-center py-6 space-y-3">
+            <h2 class="font-display text-xl font-bold">Belum Ada Nilai Kuis Sumatif</h2>
+            <button type="button" onclick="navigate('kuis')" class="btn-hover rounded-2xl px-6 py-3 font-display text-sm font-extrabold text-white cursor-pointer" style="background:linear-gradient(135deg,#5B6EE1,#16C79A)">Mulai Kuis Sumatif</button>
+          </div>`}
+      </section>
+
+      ${state.showReview && latest ? `
+        <section class="rounded-3xl bg-white p-6 sm:p-8 shadow-lg border-2 border-[#7B8CFF] space-y-4">
+          <h2 class="font-display text-xl font-extrabold">Pembahasan Lengkap 20 Soal Kuis Sumatif</h2>
+          ${QUIZ_QUESTIONS.map((q) => {
+            const u = latest.answers[q.id];
+            const ok = u === q.jawabanBenar;
+            return `<div class="rounded-2xl p-4 border-2 ${ok ? "bg-[#E9FBF5]/60 border-[#16C79A]/60" : "bg-[#FFF0EC]/70 border-[#FF8E72]/70"} space-y-2">
+              <div class="flex justify-between text-xs font-extrabold"><span>Soal ${q.id} · ${q.topik}</span><span class="${ok ? "text-[#0E624C]" : "text-[#B71C1C]"}">${ok ? "✓ Benar" : "✕ Salah"}</span></div>
+              <p class="font-bold whitespace-pre-line">${escapeHtml(q.pertanyaan)}</p>
+              <p class="text-xs sm:text-sm"><strong>Jawaban kamu:</strong> ${u !== undefined ? String.fromCharCode(65 + u) + ". " + q.pilihan[u] : "Tidak dijawab"}</p>
+              <p class="text-xs sm:text-sm text-[#0E624C]"><strong>Jawaban benar:</strong> ${String.fromCharCode(65 + q.jawabanBenar)}. ${q.pilihan[q.jawabanBenar]}</p>
+              <p class="rounded-xl bg-white/90 p-3 text-xs sm:text-sm"><strong>Pembahasan:</strong> ${q.pembahasan}</p>
+            </div>`;
+          }).join("")}
+        </section>` : ""}
+
+      <section class="rounded-3xl bg-white p-6 sm:p-8 shadow-lg border border-slate-200 space-y-4">
+        <h2 class="font-display text-xl font-extrabold">Riwayat Pengerjaan LKPD</h2>
+        ${state.progress.gameHistory.length === 0 ? `<p class="text-sm text-[#263238]/75">Belum ada riwayat pengerjaan LKPD.</p>` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${state.progress.gameHistory.map((g) => `<div class="flex items-center justify-between rounded-2xl bg-[#FFF8E7] p-4 border border-[#FFD93D]"><div><p class="font-display text-sm font-bold">${escapeHtml(g.gameTitle)}</p><p class="text-xs">${escapeHtml(g.details)}</p></div><div class="rounded-xl bg-white px-3 py-1.5 font-display font-extrabold">${g.score}/${g.maxScore}</div></div>`).join("")}
+          </div>`}
+      </section>
+    </main>
+  `;
+}
+
+// ============================================================================
+// MAIN RENDER LOOP
+// ============================================================================
+function render() {
+  renderHeaderState();
+  const root = document.getElementById("app-root");
+  if (state.view === "beranda") root.innerHTML = renderBeranda();
+  else if (state.view === "menu") root.innerHTML = renderMenu();
+  else if (state.view === "materi") root.innerHTML = renderMateri();
+  else if (state.view === "game1") root.innerHTML = renderGame1();
+  else if (state.view === "game2") root.innerHTML = renderGame2();
+  else if (state.view === "game3") root.innerHTML = renderGame3();
+  else if (state.view === "kuis") root.innerHTML = renderKuis();
+  else if (state.view === "hasil") root.innerHTML = renderHasil();
+}
+
+// INIT
+state.progress = loadLocalProgress(state.studentName);
+render();
+if (state.view === "beranda") refreshLeaderboard();
+</script>
+</body>
+</html>

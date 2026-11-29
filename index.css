@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-toska: #16C79A;
+    --color-kuning: #FFD93D;
+    --color-coral: #FF8E72;
+    --color-lavender: #7B8CFF;
+    --color-pink: #FF80AB;
+    --color-krem: #FFF8E7;
+    --color-putih: #FFFFFF;
+    --color-teks: #263238;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background-color: #FFF8E7;
+    color: #263238;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Poppins', sans-serif;
+  }
+}
+
+/* Soft Malay songket geometric subtle background motif */
+.bg-melayu-motif {
+  background-color: #FFF8E7;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(22, 199, 154, 0.12) 0%, transparent 32%),
+    radial-gradient(circle at 85% 18%, rgba(255, 217, 61, 0.18) 0%, transparent 28%),
+    radial-gradient(circle at 75% 82%, rgba(123, 140, 255, 0.12) 0%, transparent 34%),
+    radial-gradient(circle at 12% 85%, rgba(255, 128, 171, 0.12) 0%, transparent 30%);
+}
+
+.card-hover {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -12px rgba(38, 50, 56, 0.14);
+}
+
+.btn-hover {
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-hover:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.03);
+}
+
+.btn-hover:active:not(:disabled) {
+  transform: translateY(0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-hover,
+  .btn-hover {
+    transition: none;
+  }
+  .card-hover:hover,
+  .btn-hover:hover {
+    transform: none;
+  }
+}

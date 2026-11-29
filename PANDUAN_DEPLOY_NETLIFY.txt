@@ -1,0 +1,40 @@
+PANTUN CERDAS - PAKET SIAP BUILD NETLIFY
+
+PENTING:
+Proyek ini adalah aplikasi React + TypeScript + Vite, bukan HTML tunggal.
+Jangan unggah seluruh ZIP ini melalui Netlify Drop sebagai situs statis mentah.
+Netlify harus menjalankan build agar menghasilkan folder dist.
+
+CARA DEPLOY YANG DISARANKAN:
+1. Ekstrak ZIP ini di komputer.
+2. Unggah seluruh isi folder proyek ke repositori GitHub.
+3. Di Netlify pilih Add new site > Import an existing project.
+4. Hubungkan repositori GitHub tersebut.
+5. Build command: npm install && npm run build
+6. Publish directory: dist
+7. Deploy site.
+
+Alternatif jika membangun secara lokal:
+1. Pastikan Node.js 22 terpasang.
+2. Buka terminal pada folder proyek.
+3. Jalankan: npm install
+4. Jalankan: npm run build
+5. Jika berhasil, unggah ISI folder dist ke Netlify Drop (bukan folder src dan bukan ZIP sumber).
+
+CATATAN SUPABASE:
+- Kode aplikasi mencoba API server /api/... yang tersedia pada server Express di AI Studio.
+  API Express tersebut tidak otomatis berjalan pada hosting statis Netlify.
+- Aplikasi memiliki fallback ke Supabase browser client melalui:
+  VITE_SUPABASE_URL
+  VITE_SUPABASE_ANON_KEY
+- Untuk sinkronisasi Supabase di Netlify, masukkan kedua variabel tersebut pada:
+  Netlify > Site configuration > Environment variables
+  lalu lakukan deploy ulang.
+- Gunakan Supabase anon/publishable key dengan Row Level Security (RLS) yang benar.
+  JANGAN memasukkan service_role key ke variabel VITE_ atau kode browser.
+- Tanpa konfigurasi Supabase, aplikasi tetap dapat menggunakan penyimpanan lokal browser,
+  tetapi data tidak tersinkron lintas perangkat.
+- Schema database tersedia pada supabase_schema.sql. Jalankan di Supabase SQL Editor
+  dan tinjau kebijakan RLS sebelum membuka aplikasi untuk siswa.
+
+File netlify.toml dan public/_redirects telah ditambahkan untuk konfigurasi build dan fallback SPA.
